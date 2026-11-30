@@ -254,6 +254,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
 .sv-lab i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .sv-chips{display:flex;flex-wrap:wrap;gap:4px}
 .sv-chip{border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:12px;background:var(--bg)}
+.sv-chip.sv-out{text-decoration:line-through;opacity:.6}
 .sv-chip small{color:var(--muted);margin-left:3px}
 .sv-op{margin:8px 0 12px}
 .sv-op .t{font-size:13px;font-weight:600}
@@ -328,7 +329,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
     <button data-tab="compare" hidden>案の比較</button>
     <button data-tab="summary" hidden>概要</button>
     <button data-tab="move">⑤ 移行表</button>
-    <button data-tab="survey" hidden>希望調査</button>
+    <button data-tab="survey">⑥ アンケート</button>
     <button type="button" class="present-btn" id="btnPresent" hidden>▶ 説明モード</button>
   </div>
 
@@ -476,11 +477,12 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
       <h2>希望調査の結果</h2>
       <details class="adv" id="svPasteBox" open>
         <summary>回答を貼り付ける</summary>
-        <p class="hint">スプレッドシートの「回答」シートで、左上の角をクリックして全部選び（Ctrl+A）、コピー（Ctrl+C）して、下に貼り付けてください（Ctrl+V）。回答が増えたら貼り直すだけです。</p>
+        <p class="hint">スプレッドシートの「回答」シート（または集計の「最新回答」シート）で、見出しの行から下を選んでコピー（Ctrl+C）し、下に貼り付けてください（Ctrl+V）。読み込んだ回答はこのパソコンのブラウザにだけ保存され、公開はされません。</p>
         <textarea id="svPaste" rows="5" style="width:100%" placeholder="ここに貼り付け"></textarea>
         <div class="row" style="margin-top:6px"><button class="b p" id="svLoad">読み込む</button><button class="b" id="svClear">消す</button><button class="b hide" id="svClearYes" style="border-color:var(--warn);color:var(--warn)">本当に消す</button><span class="hint" id="svMsg"></span></div>
       </details>
     </div>
+    <div class="row" style="margin:0 0 10px"><label class="hint" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="svOnlyCont"> 脱退するチームを除く</label></div>
     <div id="svBody"></div>
   </section>
 
@@ -1172,11 +1174,12 @@ function renderSurvey(){
   if (!SV){ body.innerHTML = '<div class="card"><p class="hint">まだ回答が読み込まれていません。</p></div>'; return; }
   const all = [...S.kantoTeams.map(t => ({ name:t.name, rec: t.down ? '関東2部から降格' : '関東2部' })),
     ...S.groups.flatMap(g => g.teams.map((t, i) => ({ name:t.name, rec: gdef(g.id).unranked ? gdef(g.id).name : originLabel({ group:g.id, rank:i+1 }) })))].filter(x => x.name.trim());
-  const answers = Object.values(SV.teams);
+  const onlyCont = document.getElementById('svOnlyCont').checked;
+  const answers = Object.values(SV.teams).filter(a => !onlyCont || a['参加'] !== '脱退');
   const answered = all.filter(x => SV.teams[x.name]);
   const missing = all.filter(x => !SV.teams[x.name]);
   const extra = answers.filter(a => !all.some(x => x.name === a['チーム']));
-  const chip = a => `<span class="sv-chip">${esc(a['チーム'])}<small>${esc(a['今年の成績'] || '')}</small></span>`;
+  const chip = a => `<span class="sv-chip${a['参加'] === '脱退' ? ' sv-out' : ''}">${esc(a['チーム'])}<small>${esc(a['今年の成績'] || a['現所属'] || '')}</small></span>`;
   const COL = { good:'#2e7d32', mid:'#a16207', bad:'#c62828', gray:'#8a8f98', blue:'#1f63b5', purple:'#6a4c93' };
   function block(title, key, order){
     const groups = order.map(([label, color]) => ({ label, color, items: answers.filter(a => a[key] === label) })).filter(g => g.items.length);
@@ -1217,7 +1220,11 @@ function renderSurvey(){
   h += block('指導者ライセンス', '指導者ライセンス', [['満たせる', COL.good], ['受講予定', COL.mid], ['難しい', COL.bad]]);
   h += block('帯同審判（A・B）', '帯同審判', [['3級以上いる', COL.good], ['受講予定', COL.mid], ['いない', COL.bad]]);
   h += block('CWO', 'CWO', [['置ける', COL.good], ['置く予定', COL.mid], ['説明がほしい', COL.blue]]);
-  h += `<div class="sv-card"><h3>ルール案への意見</h3>${opinion('Bリーグの試合時間を80分にする', 'B80分')}${opinion('選手交代を「1試合3回」にする', '交代3回')}${opinion('Bリーグを16チームにする', 'B16チーム')}</div>`;
+  const OP = [['賛成', COL.good], ['どちらでも', COL.gray], ['反対', COL.bad]];
+  h += block('Bリーグの試合時間を80分にする', 'B80分', OP);
+  h += block('選手交代を「1試合3回」にする', '交代3回', OP);
+  h += block('C・Dリーグは自由な交代にする', 'C・D自由交代', OP);
+  h += block('Bリーグを16チームにする（2028年度）', 'B16チーム', OP);
   if (newT.length) h += `<div class="sv-card"><h3>新規チーム</h3>` + newT.map(a => `<div class="sv-text"><b>${esc(a['チーム'])}</b>${esc(a['新規：種類'] || '')}／選手数見込み ${esc(a['新規：選手数見込み'] || '－')}</div>`).join('') + '</div>';
   h += texts('意見', 'ルール案への理由・意見');
   h += texts('要望・意見', '要望・意見');
@@ -1245,6 +1252,7 @@ document.getElementById('svClearYes').addEventListener('click', () => {
   SV = null; try { localStorage.removeItem(LS_SV); } catch(e){}
   document.getElementById('svMsg').textContent = ''; document.getElementById('svPasteBox').open = true; renderSurvey();
 });
+document.getElementById('svOnlyCont').addEventListener('change', renderSurvey);
 try { SV = JSON.parse(localStorage.getItem(LS_SV)); if (SV) document.getElementById('svPasteBox').open = false; } catch(e){ SV = null; }
 
 // ───────── 案の比較表・説明モード ─────────
