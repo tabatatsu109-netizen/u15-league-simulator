@@ -1720,7 +1720,8 @@ function y8Lineup27(){
   const out = { K:[], A:[], B:[], C:[], D:[] };
   for (const L of ['A','B','C']){
     R.teams.filter(t => t.dest === L).forEach(t => out[L][slot[L + ':' + t.name] - 1] = t.name);
-    R.pos.filter(p => p.b !== 'CD' && (p.b[0] === L || p.b[1] === L)).forEach(p => out[L][slot[L + ':PO' + p.id] - 1] = `${p.upper.name}／${p.lower.name}`);
+    // 12月の入替戦は「上位リーグ側が勝った」ことにして例を作る（同じチームが2か所に出ないように）
+    R.pos.filter(p => p.b !== 'CD' && (p.b[0] === L || p.b[1] === L)).forEach(p => out[L][slot[L + ':PO' + p.id] - 1] = p.b[0] === L ? p.upper.name : p.lower.name);
   }
   out.K = R.teams.filter(t => t.kanto).map(t => t.name);
   return out;
@@ -1785,7 +1786,7 @@ function y8MoveView(rk){
       <div class="k">${tb('K')}</div><div class="c1">${tb('A')}</div><div class="c2">${tb('B')}</div>
       <div class="c3">${tb('Cu')}${tb('Cl')}</div><div class="c4">${tb('D')}</div>
       <svg class="mv-arrows" id="y8Svg"></svg></div></div>`;
-  h += `<p class="hint">黄色＝入替戦（「A7 or B1」＝勝てばA7、負ければB1）。${y8Names ? 'チーム名は「2027年度の編成の番号どおりに終わった場合」の例です（実際は2027年度の成績で決まります）。' : ''}</p>`;
+  h += `<p class="hint">黄色＝入替戦（「A7 or B1」＝勝てばA7、負ければB1）。${y8Names ? 'チーム名は「12月の入替戦で上位リーグ側が勝ち、2027年度は編成の番号どおりの順位で終わった場合」の例です（実際は成績で決まります）。' : ''}</p>`;
   h += y8Next(rk);
   return h;
 }
