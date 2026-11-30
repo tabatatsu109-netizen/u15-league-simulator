@@ -522,7 +522,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
       <h2>移行表（<span class="y0"></span>年度終了 → <span class="y1"></span>年度開始）</h2>
       <div class="mv-cases" id="mvCases"></div>
       <div id="mvBody"></div>
-      <p class="hint">「A6 or B1」＝入替戦の勝者がA6、敗者がB1。黄色のマスが入替戦です。ここで選んだ埋め方は②条件・③構造図・④入替戦にも反映されます。</p>
+      <p class="hint">黄色＝入替戦（「A7 or B1」＝勝てばA7、負ければB1）　赤＝消滅（2027年度は参加しない）</p>
     </div>
   </section>
 
@@ -1441,7 +1441,8 @@ let mvCase = null;
 function renderMove(){
   const box = document.getElementById('mvBody'); if (!box) return;
   const isSel = (b, set) => Object.entries(set).every(([k, v]) => S.methods[b][k] === v || (k === 'max' && S.methods[b].w !== 'po' && S.methods[b].d !== 'po'));
-  document.getElementById('mvCases').innerHTML = BOUNDARY_PRESETS.map((grp, gi) =>
+  document.getElementById('mvCases').innerHTML = '';
+  if (false) BOUNDARY_PRESETS.map((grp, gi) =>
     `<div class="mv-row"><span class="mv-lab">${grp.title}</span>` + grp.items.map((it, i) =>
       `<button type="button" data-g="${gi}" data-mv="${i}" class="${isSel(grp.b, it.set) ? 'on' : ''}">${esc(it.title)}${it.sub ? `（${esc(it.sub)}）` : ''}</button>`).join('') + '</div>').join('');
   const g = BOUNDARY_PRESETS[0];
@@ -1482,11 +1483,12 @@ function renderMove(){
   const grp = gid => R.teams.filter(t => t.group === gid).sort((a, b) => a.rank - b.rank);
   // D上位は①②を交互に、3位まで＋残りは「・ 県D」
   const d1 = grp('D1'), d2 = grp('D2'); const dl = [];
-  for (let i = 0; i < 3; i++){ if (d1[i]) dl.push(d1[i]); if (d2[i]) dl.push(d2[i]); }
-  let dRows = dl.map(t => row(rk(t), t)).join('') + '<tr><td>・</td><td></td><td class="to d-D">県D</td></tr>'.repeat(2);
+  const upTo = Math.max(3, ...[...d1, ...d2].filter(t => t.dest === 'C' || t.dest === 'PO').map(t => t.rank));
+  for (let i = 0; i < upTo; i++){ if (d1[i]) dl.push(d1[i]); if (d2[i]) dl.push(d2[i]); }
+  let dRows = dl.map(t => row(rk(t), t)).join('') + '<tr><td>その他</td><td></td><td class="to d-D">県D</td></tr>';
   const kd = R.teams.filter(t => t.kanto);
   const kTbl = `<table class="mv mv-kanto">${head}<tbody>${kd.map(t => row('関東2部', t)).join('') || '<tr class="blank"><td>－</td><td></td><td></td></tr>'}</tbody></table>`;
-  box.innerHTML = `<div class="mv-title">関東リーグ${R.k}チーム県リーグ降格Ver.<span style="font-size:14px;font-weight:600;margin-left:12px;color:var(--accent)">${esc(g.items[idx].title)}${g.items[idx].sub ? `（${esc(g.items[idx].sub)}）` : ''}</span></div>
+  box.innerHTML = `<div class="mv-title">関東リーグ${R.k}チーム県リーグ降格Ver.</div>
     <div class="mv-wrap"><div class="mv-board" id="mvBoard">
       <div class="k">${kTbl}</div>
       <div class="c1">${tbl(grp('A'), 8)}</div>
@@ -1494,7 +1496,7 @@ function renderMove(){
       <div class="c3">${tbl(grp('Cu'), 8)}${tbl(grp('Cl'), 8)}</div>
       <div class="c4"><table class="mv">${head}<tbody>${dRows}</tbody></table></div>
       <svg class="mv-arrows" id="mvSvg"></svg>
-    </div></div>` + baseBox(new Map(R.teams.filter(t => t.status !== 'absent' && !t.kanto && !t.isNew && (outcome(t).k !== baseCls(t.base) || (t.dest === 'PO' && t.po && (t.po.upper === t ? t.po.lower : t.po.upper).name !== t.baseOpp))).map(t => [t.name, t])), '');
+    </div></div>`;
   requestAnimationFrame(drawMoveArrows);
 }
 function drawMoveArrows(){
