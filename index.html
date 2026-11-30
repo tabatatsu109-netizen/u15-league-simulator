@@ -198,6 +198,10 @@ table.cmp th.on{background:var(--accent);color:var(--bg)}
 .mv-title{font-size:20px;font-weight:800;margin:0 0 8px}
 :root{ --mvA:#fbe2d5; --mvB:#dceaf7; --mvC:#c6e0b4; --mvPO:#ffff00; --mvOUT:#ff0000; --mvHead:#7f7f7f; --mvLine:#1d2430; --mvCell:#ffffff; --mvInk:#1d2430; --mvArrow:#4472c4; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --mvCell:#f4f6f9; } }
+.nx-g{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start;color:var(--mvInk)}
+.nx-h{font-weight:700;font-size:14px;margin:0 0 4px;color:var(--ink);min-height:20px}
+.nx table.mv tr.po td{background:var(--mvPO)}
+.nx table.mv tr.nw td.nm{color:#1f63b5;font-weight:700}
 .mv-wrap{overflow:hidden;position:relative;padding-bottom:6px}
 .mv-board{transform-origin:0 0}
 body.wide main{max-width:none}
@@ -1497,6 +1501,39 @@ function renderMove(){
       <div class="c4"><table class="mv">${head}<tbody>${dRows}</tbody></table></div>
       <svg class="mv-arrows" id="mvSvg"></svg>
     </div></div>`;
+
+  // ───── 来年度の編成（脱退・新規・名前の変更を反映）─────
+  const fromLbl = t => t.isNew ? '新規' : t.kanto ? '関東2部から' : rk(t);
+  const nx = [];
+  const nRow = (no, name, from, cls) => `<tr class="${cls || ''}"><td class="to d-${cls === 'po' ? 'PO' : no[0] === '関' ? 'K' : no[0]}">${esc(no)}</td><td class="nm${short(name) ? ' sm' : ''}" title="${esc(name)}">${esc(name)}</td><td>${esc(from)}</td></tr>`;
+  const nHead = `<colgroup><col class="d"><col class="n"><col class="r"></colgroup><thead><tr><th>${+S.year + 1}年</th><th>チーム</th><th>${S.year}年</th></tr></thead>`;
+  const nTbl = (rows, title) => `<div class="nx-t"><div class="nx-h">${title}</div><table class="mv">${nHead}<tbody>${rows.join('')}</tbody></table></div>`;
+  // 関東2部
+  const kStay = S.kantoTeams.filter(t => !t.down && t.name.trim()).map(t => nRow('関東2部', t.name, '関東2部'));
+  const kUp = R.teams.filter(t => t.dest === 'K').map(t => nRow('関東2部', t.name, fromLbl(t)));
+  nx.push(nTbl([...kStay, ...kUp], `関東2部（山梨）${kStay.length + kUp.length}チーム`));
+  for (const L of ['A','B','C']){
+    const items = [];
+    R.teams.filter(t => t.dest === L).forEach(t => items.push({ no:slot[L + ':' + t.name], html:n => nRow(L + n, t.name, fromLbl(t)) }));
+    R.pos.filter(p => p.b !== 'CD' && (p.b[0] === L || p.b[1] === L)).forEach(p => {
+      const win = p.b[0] === L;
+      items.push({ no:slot[L + ':PO' + p.id], html:n => nRow(L + n, `${p.upper.name} / ${p.lower.name}`, win ? '入替戦勝ち' : '入替戦負け', 'po') });
+    });
+    items.sort((a, b) => a.no - b.no);
+    const rows = items.map(it => it.html(it.no));
+    const name = L === 'C' ? 'Cリーグ' : L + 'リーグ';
+    if (L === 'C' && rows.length > 8){
+      nx.push(nTbl(rows.slice(0, Math.ceil(rows.length / 2)), `${name} ${rows.length}チーム`));
+      nx.push(nTbl(rows.slice(Math.ceil(rows.length / 2)), '&nbsp;'));
+    } else nx.push(nTbl(rows, `${name} ${rows.length}チーム`));
+  }
+  const dT = R.teams.filter(t => t.dest === 'D').sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix);
+  const dRows2 = dT.map(t => nRow('D', t.name, fromLbl(t), t.isNew ? 'nw' : ''));
+  const half = Math.ceil(dRows2.length / 2);
+  nx.push(nTbl(dRows2.slice(0, half), `Dリーグ ${dRows2.length}チーム`));
+  if (dRows2.length > half) nx.push(nTbl(dRows2.slice(half), '&nbsp;'));
+  box.insertAdjacentHTML('beforeend', `<div class="nx"><div class="mv-title" style="margin-top:22px">${+S.year + 1}年度の編成</div><div class="nx-g">${nx.join('')}</div>
+    <p class="hint">黄色＝入替戦（勝敗で決まる）　青字＝新規チーム。Dリーグの中の分け方（上位・交流など）はこれから決めます。</p></div>`);
   requestAnimationFrame(drawMoveArrows);
 }
 function drawMoveArrows(){
