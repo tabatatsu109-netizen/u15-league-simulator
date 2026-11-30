@@ -240,6 +240,61 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
 .badge{display:inline-block;background:var(--label);border-radius:10px;padding:0 8px;font-size:12px;margin-right:4px}
 .hide{display:none}
 .diff td.ch{background:var(--adj)}
+.s2-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.s2-nav button,.s2-qnav button{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:20px;padding:6px 16px;cursor:pointer}
+.s2-nav button.on,.s2-qnav button.on{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:700}
+.s2-qnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.s2-qnav button{font-size:14px;border-radius:8px}
+.s2-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.s2-kpi div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.s2-kpi div.bad b{color:#d23b3b}
+.s2-kpi b{display:block;font-size:40px;line-height:1.1}
+.s2-kpi b small{font-size:18px;color:var(--muted);font-weight:400}
+.s2-kpi span{font-size:14px;color:var(--muted)}
+.s2-sumq{padding:10px 8px;border-radius:8px;cursor:pointer;margin:4px 0}
+.s2-sumq:hover{background:var(--bg)}
+.s2-sumq .q{font-size:17px;font-weight:700;margin-bottom:6px}
+.s2-bar{display:flex;height:30px;border-radius:6px;overflow:hidden;gap:2px}
+.s2-bar i{display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:700;font-size:14px;min-width:24px}
+.s2-n{font-size:14px;margin-top:5px}
+.s2-n b{font-size:17px}
+.s2-ag{display:block;color:#e05555;font-size:13px;margin-top:2px}
+.s2-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:0 0 10px}
+.s2-leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.s2-leg b{font-size:16px}
+.s2-lg{display:grid;grid-template-columns:130px 1fr;border-top:1px solid var(--line)}
+.s2-lgn{font-weight:700;font-size:14px;padding:8px 6px;border-bottom:1px solid var(--line);background:var(--bg)}
+.s2-lgt{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.s2-t{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:6px;padding:2px 8px;font-size:14px}
+.s2-t[style*="transparent"]{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+.s2-t small{color:var(--muted);margin-left:4px;font-size:11px}
+.s2-q{font-size:22px!important}
+.s2-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.s2-col{border:2px solid var(--c);border-radius:10px;overflow:hidden}
+.s2-col .hd{background:var(--c);color:#fff;padding:8px 12px;display:flex;align-items:baseline;gap:8px}
+.s2-col .hd span{font-size:18px;font-weight:700}
+.s2-col .hd b{font-size:32px;margin-left:auto}
+.s2-col .hd small{font-size:14px}
+.s2-cl{padding:6px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.s2-cl em{font-style:normal;font-size:11px;color:var(--muted);width:100%}
+.s2-cl span{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.s2-cl span.out{text-decoration:line-through;opacity:.6}
+.s2-tb{width:100%;border-collapse:collapse;font-size:14px}
+.s2-tb td,.s2-tb th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.s2-tb td.nm{font-weight:700;white-space:nowrap}
+.s2-tb small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.s2-cond{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.s2-cond .card{margin:0}
+.s2-big b{font-size:44px}
+.s2-big small{font-size:15px;color:var(--muted)}
+.s2-ng{border-left:5px solid var(--c);padding:4px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.s2-ng b{width:100%;font-size:15px}
+.s2-ng span{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.s2-v{border-left:4px solid var(--accent);padding:6px 12px;margin:10px 0;font-size:14px;line-height:1.7}
+.s2-v b{display:block;font-size:15px}
+.s2-v b small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12px}
+.s2-v em{font-style:normal;font-size:11px;background:var(--label);border-radius:4px;padding:0 6px;margin-right:6px}
+@media (max-width:800px){.s2-kpi{grid-template-columns:repeat(2,1fr)}.s2-3,.s2-cond{grid-template-columns:1fr}.s2-lg{grid-template-columns:1fr}}
 .sv-kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .sv-kpi div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
 .sv-kpi b{display:block;font-size:24px;line-height:1.2}
@@ -474,7 +529,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
   <!-- ⑧ 希望調査 -->
   <section id="tab-survey" class="hide">
     <div class="card">
-      <h2>希望調査の結果</h2>
+      <h2>アンケート結果（2027年度 参加・希望調査）</h2>
       <details class="adv" id="svPasteBox" open>
         <summary>回答を貼り付ける</summary>
         <p class="hint">スプレッドシートの「回答」シート（または集計の「最新回答」シート）で、見出しの行から下を選んでコピー（Ctrl+C）し、下に貼り付けてください（Ctrl+V）。読み込んだ回答はこのパソコンのブラウザにだけ保存され、公開はされません。</p>
@@ -482,7 +537,8 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
         <div class="row" style="margin-top:6px"><button class="b p" id="svLoad">読み込む</button><button class="b" id="svClear">消す</button><button class="b hide" id="svClearYes" style="border-color:var(--warn);color:var(--warn)">本当に消す</button><span class="hint" id="svMsg"></span></div>
       </details>
     </div>
-    <div class="row" style="margin:0 0 10px"><label class="hint" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="svOnlyCont"> 脱退するチームを除く</label></div>
+    <input type="checkbox" id="svOnlyCont" checked hidden>
+    <div class="s2-nav" id="svNav"></div>
     <div id="svBody"></div>
   </section>
 
@@ -1169,71 +1225,143 @@ function loadSurvey(text){
   recs.forEach(r => { latest[r['チーム']] = r; });   // 後の行（新しい回答）で上書き
   return { at: new Date().toISOString(), total: recs.length, teams: latest };
 }
+const SV_PAGES = [['sum','まとめ'],['part','参加・チームの動き'],['wish','所属の希望'],['rule','ルール案への賛否'],['cond','ライセンス・審判・CWO'],['voice','意見・要望'],['miss','未回答']];
+const SV_RULES = [['B80分','Bリーグの試合時間を80分（40分ハーフ）にする'],['交代3回','選手交代を「1試合3回まで」にする'],['C・D自由交代','C・Dリーグは自由な交代にする'],['B16チーム','2028年度からBリーグを16チームにする']];
+const SV_L = ['関東2部','関東2部から（A）','Aリーグ','Bリーグ','C上位リーグ','C下位リーグ','D上位①','D上位②','D交流WEST','D交流EAST','新規など'];
+const SV_COL = { good:'#2e9d48', blue:'#2f73c9', gray:'#7d848f', mid:'#c98a12', bad:'#d23b3b', purple:'#7a58b0', none:'transparent' };
+let svPage = 'sum', svRule = 'B80分';
+function svLeagueOf(name, rec){
+  if (rec && rec['現所属']) return rec['現所属'];
+  const k = S.kantoTeams.find(t => t.name === name);
+  if (k) return k.down ? '関東2部から（A）' : '関東2部';
+  const g = S.groups.find(g => g.teams.some(t => t.name === name));
+  return g ? gdef(g.id).name : '新規など';
+}
+function svRank(name, rec){
+  if (rec && rec['今年の成績']) return rec['今年の成績'];
+  const g = S.groups.find(g => g.teams.some(t => t.name === name));
+  if (!g || gdef(g.id).unranked) return '';
+  return originLabel({ group:g.id, rank:g.teams.findIndex(t => t.name === name) + 1 });
+}
+function svAll(){
+  const list = [];
+  S.kantoTeams.filter(t => t.name.trim()).forEach(t => list.push(t.name));
+  S.groups.forEach(g => g.teams.filter(t => t.name.trim()).forEach(t => list.push(t.name)));
+  Object.keys(SV.teams).forEach(n => { if (!list.includes(n)) list.push(n); });
+  return list.map(n => { const rec = SV.teams[n] || null; return { name:n, rec, L:svLeagueOf(n, rec), rank:svRank(n, rec) }; });
+}
+function svTag(x, color, note){
+  const r = x.rank && !/WEST|EAST|新規|関東/.test(x.rank) ? x.rank.replace(/リーグ/, '') : '';
+  return `<span class="s2-t" style="--c:${color}"${note ? ` title="${esc(note)}"` : ''}>${esc(x.name)}${r ? `<small>${esc(r)}</small>` : ''}</span>`;
+}
+function svLegend(items){ return `<div class="s2-leg">${items.map(([l, c, n]) => `<span><i style="background:${c}"></i>${esc(l)}${n !== undefined ? ` <b>${n}</b>` : ''}</span>`).join('')}</div>`; }
+function svByLeague(all, colorOf, opt = {}){
+  let h = '<div class="s2-lg">';
+  SV_L.forEach(L => {
+    const ts = all.filter(x => x.L === L && (!opt.filter || opt.filter(x)));
+    if (!ts.length) return;
+    h += `<div class="s2-lgn">${esc(L)}</div><div class="s2-lgt">${ts.map(x => { const [c, note] = colorOf(x); return svTag(x, c, note); }).join('')}</div>`;
+  });
+  return h + '</div>';
+}
 function renderSurvey(){
   const body = document.getElementById('svBody');
-  if (!SV){ body.innerHTML = '<div class="card"><p class="hint">まだ回答が読み込まれていません。</p></div>'; return; }
-  const all = [...S.kantoTeams.map(t => ({ name:t.name, rec: t.down ? '関東2部から降格' : '関東2部' })),
-    ...S.groups.flatMap(g => g.teams.map((t, i) => ({ name:t.name, rec: gdef(g.id).unranked ? gdef(g.id).name : originLabel({ group:g.id, rank:i+1 }) })))].filter(x => x.name.trim());
-  const onlyCont = document.getElementById('svOnlyCont').checked;
-  const answers = Object.values(SV.teams).filter(a => !onlyCont || a['参加'] !== '脱退');
-  const answered = all.filter(x => SV.teams[x.name]);
-  const missing = all.filter(x => !SV.teams[x.name]);
-  const extra = answers.filter(a => !all.some(x => x.name === a['チーム']));
-  const chip = a => `<span class="sv-chip${a['参加'] === '脱退' ? ' sv-out' : ''}">${esc(a['チーム'])}<small>${esc(a['今年の成績'] || a['現所属'] || '')}</small></span>`;
-  const COL = { good:'#2e7d32', mid:'#a16207', bad:'#c62828', gray:'#8a8f98', blue:'#1f63b5', purple:'#6a4c93' };
-  function block(title, key, order){
-    const groups = order.map(([label, color]) => ({ label, color, items: answers.filter(a => a[key] === label) })).filter(g => g.items.length);
-    const n = groups.reduce((x, g) => x + g.items.length, 0);
-    if (!n) return '';
-    const bar = groups.map(g => `<i style="width:${g.items.length / n * 100}%;background:${g.color}" title="${esc(g.label)} ${g.items.length}"></i>`).join('');
-    const rows = groups.map(g => `<span class="sv-lab"><i style="background:${g.color}"></i>${esc(g.label)} ${g.items.length}</span><div class="sv-chips">${g.items.map(chip).join('')}</div>`).join('');
-    return `<div class="sv-card"><h3>${esc(title)}<span class="hint" style="margin-left:6px;font-weight:400">${n}件</span></h3><div class="sv-bar">${bar}</div><div class="sv-row">${rows}</div></div>`;
+  const nav = document.getElementById('svNav');
+  if (!SV){ nav.innerHTML = ''; body.innerHTML = '<div class="card"><p class="hint">まだ回答が読み込まれていません。上の「回答を貼り付ける」から読み込んでください。</p></div>'; return; }
+  nav.innerHTML = SV_PAGES.map(([k, l]) => `<button type="button" data-sv="${k}" class="${k === svPage ? 'on' : ''}">${l}</button>`).join('');
+  const all = svAll();
+  const ans = all.filter(x => x.rec);
+  const miss = all.filter(x => !x.rec && x.L !== '新規など');
+  const P = v => ans.filter(x => x.rec['参加'] === v);
+  const cont = ans.filter(x => x.rec['参加'] !== '脱退');
+  const count = (list, key, v) => list.filter(x => x.rec[key] === v).length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  let h = '';
+  if (svPage === 'sum'){
+    h += `<div class="s2-kpi">
+      <div><b>${ans.filter(x => x.L !== '新規など').length}<small>／${all.filter(x => x.L !== '新規など').length}</small></b><span>回答したチーム</span></div>
+      <div class="${miss.length ? 'bad' : ''}"><b>${miss.length}</b><span>未回答</span></div>
+      <div><b style="color:${SV_COL.good}">${P('継続').length}</b><span>継続</span></div>
+      <div><b style="color:${SV_COL.bad}">${P('脱退').length}</b><span>脱退</span></div>
+      <div><b style="color:${SV_COL.blue}">${P('新規').length}</b><span>新規</span></div>
+    </div>`;
+    h += '<div class="card"><h2>ルール案への賛否（来年も参加するチーム）</h2>';
+    SV_RULES.forEach(([k, t]) => {
+      const c = ['賛成','どちらでも','反対'].map(v => count(cont, k, v)); const n = c[0] + c[1] + c[2];
+      if (!n) return;
+      const against = cont.filter(x => x.rec[k] === '反対').map(x => x.name);
+      h += `<div class="s2-sumq" data-rule="${esc(k)}"><div class="q">${esc(t)}</div>
+        <div class="s2-bar">${c.map((v, i) => v ? `<i style="flex:${v};background:${[SV_COL.good, SV_COL.gray, SV_COL.bad][i]}">${v}</i>` : '').join('')}</div>
+        <div class="s2-n">賛成 <b>${c[0]}</b>（${pct(c[0], n)}%）　どちらでも <b>${c[1]}</b>（${pct(c[1], n)}%）　反対 <b>${c[2]}</b>（${pct(c[2], n)}%）${against.length ? `<span class="s2-ag">反対：${esc(against.join('、'))}</span>` : ''}</div></div>`;
+    });
+    h += '<p class="hint">項目をクリックすると、チームごとの答えが見られます。</p></div>';
   }
-  function opinion(title, key){
-    const cnt = ['賛成','どちらでも','反対'].map(k => answers.filter(a => a[key] === k).length);
-    const n = cnt.reduce((a, b) => a + b, 0);
-    if (!n) return '';
-    const col = ['#2e7d32', '#8a8f98', '#c62828'];
-    const pct = c => Math.round(c / n * 100);
-    return `<div class="sv-op"><div class="t">${esc(title)}</div><div class="sv-bar">${cnt.map((c, i) => c ? `<i style="width:${c / n * 100}%;background:${col[i]}"></i>` : '').join('')}</div>
-      <div class="n">賛成 ${cnt[0]}（${pct(cnt[0])}%）／どちらでも ${cnt[1]}（${pct(cnt[1])}%）／反対 ${cnt[2]}（${pct(cnt[2])}%）</div></div>`;
+  if (svPage === 'part'){
+    const col = { '継続':SV_COL.good, '関東2部':SV_COL.purple, '新規':SV_COL.blue, '脱退':SV_COL.bad, '前期は不参加・後期から':SV_COL.mid };
+    h += `<div class="card"><h2>2027年度の参加（今年のリーグ別）</h2>${svLegend([['継続', SV_COL.good, P('継続').length], ['脱退', SV_COL.bad, P('脱退').length], ['新規', SV_COL.blue, P('新規').length], ['関東2部', SV_COL.purple, P('関東2部').length], ['未回答', SV_COL.none, miss.length]])}
+      ${svByLeague(all, x => x.rec ? [col[x.rec['参加']] || SV_COL.gray, x.rec['理由'] || ''] : [SV_COL.none, '未回答'])}</div>`;
+    const out = P('脱退');
+    if (out.length) h += `<div class="card"><h2>脱退するチームと理由（${out.length}）</h2><table class="s2-tb"><tbody>${out.map(x => `<tr><td class="nm">${esc(x.name)}<small>${esc(x.L)}</small></td><td>${esc(x.rec['理由'] || '－')}</td></tr>`).join('')}</tbody></table></div>`;
+    const nw = P('新規');
+    if (nw.length) h += `<div class="card"><h2>新規チーム（${nw.length}）</h2><table class="s2-tb"><thead><tr><th>チーム</th><th>種類</th><th>選手数見込み</th><th>補足</th></tr></thead><tbody>${nw.map(x => `<tr><td class="nm">${esc(x.name)}</td><td>${esc(x.rec['新規：種類'] || '')}</td><td>${esc(x.rec['新規：選手数見込み'] || '')}</td><td>${esc(x.rec['要望・意見'] || '')}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  const texts = (key, title) => {
-    const list = answers.filter(a => a[key]);
-    if (!list.length) return '';
-    return `<div class="sv-card"><h3>${esc(title)}<span class="hint" style="margin-left:6px;font-weight:400">${list.length}件</span></h3>` +
-      list.map(a => `<div class="sv-text"><b>${esc(a['チーム'])}（${esc(a['今年の成績'] || '')}）</b>${esc(a[key])}</div>`).join('') + '</div>';
-  };
-  const notCont = answers.filter(a => a['参加'] === '脱退' || a['参加'] === '前期は不参加・後期から');
-  const newT = answers.filter(a => a['参加'] === '新規');
-  let h = `<div class="sv-kpi">
-    <div><b>${answered.length}／${all.length}</b><span>回答したチーム</span></div>
-    <div><b style="color:${missing.length ? COL.bad : COL.good}">${missing.length}</b><span>未回答</span></div>
-    <div><b>${notCont.length}</b><span>脱退・前期不参加</span></div>
-    <div><b>${newT.length + extra.filter(a => a['参加'] !== '新規').length}</b><span>新規・一覧にないチーム</span></div>
-  </div>`;
-  if (missing.length) h += `<div class="card"><h2>未回答のチーム（${missing.length}）</h2><div class="sv-chips">${missing.map(x => `<span class="sv-chip">${esc(x.name)}<small>${esc(x.rec)}</small></span>`).join('')}</div></div>`;
-  h += '<div class="sv-grid">';
-  h += block('参加', '参加', [['継続', COL.good], ['関東2部', COL.purple], ['新規', COL.blue], ['前期は不参加・後期から', COL.mid], ['脱退', COL.bad]]);
-  if (notCont.length) h += `<div class="sv-card"><h3>脱退・前期不参加の理由</h3>` + notCont.map(a => `<div class="sv-text"><b>${esc(a['チーム'])}（${esc(a['参加'])}）</b>${esc(a['理由'] || '（理由なし）')}</div>`).join('') + '</div>';
-  h += block('所属の希望', '所属の希望', [['昇格希望', COL.good], ['繰り上げ残留希望', COL.blue], ['特になし', COL.gray], ['昇格辞退', COL.mid], ['降格希望', COL.bad]]);
-  h += block('指導者ライセンス', '指導者ライセンス', [['満たせる', COL.good], ['受講予定', COL.mid], ['難しい', COL.bad]]);
-  h += block('帯同審判（A・B）', '帯同審判', [['3級以上いる', COL.good], ['受講予定', COL.mid], ['いない', COL.bad]]);
-  h += block('CWO', 'CWO', [['置ける', COL.good], ['置く予定', COL.mid], ['説明がほしい', COL.blue]]);
-  const OP = [['賛成', COL.good], ['どちらでも', COL.gray], ['反対', COL.bad]];
-  h += block('Bリーグの試合時間を80分にする', 'B80分', OP);
-  h += block('選手交代を「1試合3回」にする', '交代3回', OP);
-  h += block('C・Dリーグは自由な交代にする', 'C・D自由交代', OP);
-  h += block('Bリーグを16チームにする（2028年度）', 'B16チーム', OP);
-  if (newT.length) h += `<div class="sv-card"><h3>新規チーム</h3>` + newT.map(a => `<div class="sv-text"><b>${esc(a['チーム'])}</b>${esc(a['新規：種類'] || '')}／選手数見込み ${esc(a['新規：選手数見込み'] || '－')}</div>`).join('') + '</div>';
-  h += texts('意見', 'ルール案への理由・意見');
-  h += texts('要望・意見', '要望・意見');
-  h += '</div>';
-  const cols = ['チーム','今年の成績','回答者','メール','電話','参加','所属の希望','指導者ライセンス','帯同審判','CWO','B80分','交代3回','B16チーム','受付日時'];
-  h += `<div class="card" style="margin-top:12px"><details><summary style="cursor:pointer;color:var(--accent);font-weight:600">回答一覧（全チーム・連絡先つき）</summary><div class="sv-all" style="margin-top:8px"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
-    answers.map(a => `<tr>${cols.map(c => `<td>${esc(a[c] || '')}</td>`).join('')}</tr>`).join('') + '</tbody></table></div></details></div>';
+  if (svPage === 'wish'){
+    const W = [['昇格希望', SV_COL.good], ['繰り上げ残留希望', SV_COL.blue], ['特になし', SV_COL.gray], ['昇格辞退', SV_COL.mid], ['降格希望', SV_COL.bad]];
+    const cm = Object.fromEntries(W);
+    h += `<div class="card"><h2>所属の希望（継続するチーム）</h2>${svLegend(W.map(([l, c]) => [l, c, count(cont, '所属の希望', l)]))}
+      ${svByLeague(all, x => [cm[x.rec['所属の希望']] || SV_COL.gray, x.rec['所属の希望'] || ''], { filter: x => x.rec && x.rec['参加'] === '継続' })}</div>`;
+    const sp = cont.filter(x => ['昇格辞退','降格希望','繰り上げ残留希望'].includes(x.rec['所属の希望']));
+    if (sp.length) h += `<div class="card"><h2>気をつけたい希望</h2><table class="s2-tb"><tbody>${sp.map(x => `<tr><td class="nm">${esc(x.name)}<small>${esc(x.rank || x.L)}</small></td><td><b style="color:${cm[x.rec['所属の希望']]}">${esc(x.rec['所属の希望'])}</b></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if (svPage === 'rule'){
+    const only = document.getElementById('svOnlyCont').checked;
+    const base = only ? cont : ans;
+    const rules = SV_RULES.filter(([k]) => ans.some(x => x.rec[k]));
+    if (!rules.some(r => r[0] === svRule) && rules.length) svRule = rules[0][0];
+    const t = SV_RULES.find(r => r[0] === svRule);
+    h += `<div class="s2-qnav">${rules.map(([k, l]) => `<button type="button" data-rule="${esc(k)}" class="${k === svRule ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+    const V = [['賛成', SV_COL.good], ['どちらでも', SV_COL.gray], ['反対', SV_COL.bad]];
+    const n = V.reduce((s, [v]) => s + count(base, svRule, v), 0);
+    h += `<div class="card"><h2 class="s2-q">${esc(t[1])}</h2><div class="s2-3">` + V.map(([v, c]) => {
+      const ts = base.filter(x => x.rec[svRule] === v);
+      return `<div class="s2-col" style="--c:${c}"><div class="hd"><span>${v}</span><b>${ts.length}</b><small>${pct(ts.length, n)}%</small></div>
+        ${SV_L.filter(L => ts.some(x => x.L === L)).map(L => `<div class="s2-cl"><em>${esc(L)}</em>${ts.filter(x => x.L === L).map(x => `<span class="${x.rec['参加'] === '脱退' ? 'out' : ''}">${esc(x.name)}</span>`).join('')}</div>`).join('')}</div>`;
+    }).join('') + `</div><label class="hint" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-top:8px"><input type="checkbox" id="svOnlyCont2" ${only ? 'checked' : ''}> 脱退するチームを除く</label></div>`;
+    const ops = base.filter(x => x.rec['意見']);
+    if (ops.length) h += `<div class="card"><h2>ルール案への理由・意見（${ops.length}）</h2>${ops.map(x => `<div class="s2-v"><b>${esc(x.name)}<small>${esc(x.L)}</small></b><div>${esc(x.rec['意見']).replace(/\n/g, '<br>')}</div></div>`).join('')}</div>`;
+  }
+  if (svPage === 'cond'){
+    const C = [
+      ['指導者ライセンス', '指導者ライセンス', [['満たせる', SV_COL.good], ['受講予定', SV_COL.mid], ['難しい', SV_COL.bad]]],
+      ['帯同審判（A・B）', '帯同審判', [['3級以上いる', SV_COL.good], ['受講予定', SV_COL.mid], ['いない', SV_COL.bad]]],
+      ['CWO', 'CWO', [['置ける', SV_COL.good], ['置く予定', SV_COL.mid], ['説明がほしい', SV_COL.blue]]],
+    ];
+    h += '<div class="s2-cond">' + C.map(([t, k, V]) => {
+      const tot = V.reduce((s, [v]) => s + count(cont, k, v), 0);
+      if (!tot) return '';
+      const ok = count(cont, k, V[0][0]);
+      const ng = V.slice(1).map(([v, c]) => { const ts = cont.filter(x => x.rec[k] === v); return ts.length ? `<div class="s2-ng" style="--c:${c}"><b>${esc(v)} ${ts.length}</b>${ts.map(x => `<span>${esc(x.name)}</span>`).join('')}</div>` : ''; }).join('');
+      return `<div class="card"><h2>${esc(t)}</h2><div class="s2-big"><b style="color:${SV_COL.good}">${ok}</b><small>／${tot} チームが「${esc(V[0][0])}」</small></div>${ng || '<p class="hint">全チーム問題なし</p>'}</div>`;
+    }).join('') + '</div>';
+  }
+  if (svPage === 'voice'){
+    const vs = ans.filter(x => (x.rec['要望・意見'] || '').trim() || (x.rec['意見'] || '').trim()).sort((a, b) => SV_L.indexOf(a.L) - SV_L.indexOf(b.L));
+    h += `<div class="card"><h2>意見・要望（${vs.length}チーム）</h2>${vs.map(x => `<div class="s2-v"><b>${esc(x.name)}<small>${esc(x.L)}</small></b>${x.rec['意見'] ? `<div><em>ルール案</em>${esc(x.rec['意見']).replace(/\n/g, '<br>')}</div>` : ''}${x.rec['要望・意見'] ? `<div><em>要望</em>${esc(x.rec['要望・意見']).replace(/\n/g, '<br>')}</div>` : ''}</div>`).join('')}</div>`;
+  }
+  if (svPage === 'miss'){
+    h += `<div class="card"><h2>未回答のチーム（${miss.length}）</h2>${svByLeague(all, () => [SV_COL.bad, ''], { filter: x => !x.rec && x.L !== '新規など' })}</div>`;
+    const cols = ['チーム','今年の成績','回答者','メール','電話','参加','所属の希望'];
+    h += `<div class="card"><details><summary style="cursor:pointer;color:var(--accent);font-weight:600">回答一覧（連絡先つき・部会では開かない）</summary><div class="sv-all" style="margin-top:8px"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+      ans.map(x => `<tr>${cols.map(c => `<td>${esc(x.rec[c] || '')}</td>`).join('')}</tr>`).join('') + '</tbody></table></div></details></div>';
+  }
   body.innerHTML = h;
 }
+document.getElementById('svNav').addEventListener('click', e => { const b = e.target.closest('button[data-sv]'); if (b){ svPage = b.dataset.sv; renderSurvey(); } });
+document.getElementById('svBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-rule]'); if (b){ svRule = b.dataset.rule; svPage = 'rule'; renderSurvey(); }
+});
+document.getElementById('svBody').addEventListener('change', e => { if (e.target.id === 'svOnlyCont2'){ document.getElementById('svOnlyCont').checked = e.target.checked; renderSurvey(); } });
+
 document.getElementById('svLoad').addEventListener('click', () => {
   try {
     SV = loadSurvey(document.getElementById('svPaste').value);
@@ -1252,7 +1380,6 @@ document.getElementById('svClearYes').addEventListener('click', () => {
   SV = null; try { localStorage.removeItem(LS_SV); } catch(e){}
   document.getElementById('svMsg').textContent = ''; document.getElementById('svPasteBox').open = true; renderSurvey();
 });
-document.getElementById('svOnlyCont').addEventListener('change', renderSurvey);
 try { SV = JSON.parse(localStorage.getItem(LS_SV)); if (SV) document.getElementById('svPasteBox').open = false; } catch(e){ SV = null; }
 
 // ───────── 案の比較表・説明モード ─────────
