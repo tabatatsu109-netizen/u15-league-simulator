@@ -1828,16 +1828,17 @@ function y8Next(rk){
   // ⑤移行表と同じ横並び：[関東・A] [B（縦に2つ）] [C1・C2] [D]
   const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
   const pick = (list, ns) => ns.map(n => list[n - 1] ? { ...list[n - 1], seed:n } : null).filter(x => x && x.name);
-  const seedLab = it => 'シード' + it.seed;
+  const CN = '①②③④⑤⑥⑦⑧⑨⑩';
+  const numLab = L => (it, i) => L + CN[i];
   const cols = [];
   cols.push(`<div class="nx-col">${tbl('関東2部へ', lists.K, 'K', () => '関東2部')}${tbl(`Aリーグ ${lists.A.length}チーム`, lists.A, 'A')}</div>`);
   cols.push(rk === 'c1'
     ? `<div class="nx-col">${tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B')}</div>`
-    : `<div class="nx-col">${tbl('Bリーグ B-α 8チーム', pick(lists.B, al), 'B', seedLab)}${tbl('Bリーグ B-β 8チーム', pick(lists.B, be), 'B', seedLab)}</div>`);
-  cols.push(`<div class="nx-col nx-pair">${tbl('Cリーグ C1 8チーム', pick(lists.C, al), 'C', seedLab)}${tbl('Cリーグ C2 8チーム', pick(lists.C, be), 'C', seedLab)}</div>`);
+    : `<div class="nx-col">${tbl('Bリーグ B-α 8チーム', pick(lists.B, al), 'B', numLab('B'))}${tbl('Bリーグ B-β 8チーム', pick(lists.B, be), 'B', numLab('B'))}</div>`);
+  cols.push(`<div class="nx-col nx-pair">${tbl('Cリーグ C1 8チーム', pick(lists.C, al), 'C', numLab('C'))}${tbl('Cリーグ C2 8チーム', pick(lists.C, be), 'C', numLab('C'))}</div>`);
   cols.push(`<div class="nx-col">${tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')}</div>`);
   const nx = [`<div class="nx-fit"><div class="nx-cols" id="nxCols">${cols.join('')}</div></div>`];
-  const note = (rk === 'c1' ? '' : 'B-α・B-βは、シード順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。';
+  const note = (rk === 'c1' ? '' : 'B-α・B-βは、前年の順位の順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。';
   return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-rows">${nx.join('')}</div><p class="hint">${note}Dリーグのチームは、2027年度のDの並び順を仮の順位にした例です（Dの分け方はこれから決めます）。</p></div>`;
 }
 
