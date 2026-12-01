@@ -199,7 +199,12 @@ table.cmp th.on{background:var(--accent);color:var(--bg)}
 :root{ --mvA:#fbe2d5; --mvB:#dceaf7; --mvC:#c6e0b4; --mvPO:#ffff00; --mvOUT:#ff0000; --mvHead:#7f7f7f; --mvLine:#1d2430; --mvCell:#ffffff; --mvInk:#1d2430; --mvArrow:#4472c4; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --mvCell:#f4f6f9; } }
 .nx-g{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start;color:var(--mvInk)}
-.y8-nm{float:right;display:inline-flex;align-items:center;gap:10px;cursor:pointer;border:2px solid var(--accent);border-radius:10px;padding:6px 14px;background:var(--panel);user-select:none}
+.y8-ctl{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin:0 0 10px}
+.y8-k{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel)}
+.y8-k b{font-size:13px;margin-right:4px}
+.y8-k button{font:inherit;font-size:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 12px;cursor:pointer}
+.y8-k button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.y8-nm{display:inline-flex;align-items:center;gap:10px;cursor:pointer;border:2px solid var(--accent);border-radius:10px;padding:6px 14px;background:var(--panel);user-select:none}
 .y8-nm input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
 .y8-nm b{display:block;font-size:14px;color:var(--accent)}
 .y8-nm small{display:block;font-size:11px;color:var(--muted)}
@@ -1712,13 +1717,29 @@ const Y28_FACTS = [['bN','Bリーグのチーム数'],['bGames','Bの1チーム�
 let y28 = 'mv16';
 // ───── 2027→2028 の移行表（⑤と同じ形）─────
 // 各リーグの順位ごとの行き先。K=関東2部, pAB/pBC1/pBC2=入替戦
-const Y8R = {
-  c1:{ K:['A'], A:['K','A','A','A','A','A','pAB','B'], B:['A','pAB','B','B','B','B','pBC2','pBC1'],
-       Cu:['pBC1','pBC2','C','C','C','C','C','C'], Cl:['C','C','C','C','D','D','D','D'], Dn:4 },
-  b16:{ K:['A'], A:['K','A','A','A','A','A','pAB','B'], B:['A','pAB','B','B','B','B','B','B'],
-       Cu:['B','B','B','B','B','B','B','B'], Cl:['C','C','C','C','C','C','C','C'], Dn:8 },
-};
+// 関東からの降格数（0〜3）ごとの行き先。案1は2027年度要項のパターン表（PAT_NEW）どおり、
+// 案2・3は2027年度末だけの特別措置（Bからの降格なし・C上位は全部B・C下位は全部残る。Bが16になるよう調整）
+let y8K = 1;
+const Y8PO = id => ({ pAB:['A','B'], pBC:['B','C'], pCD:['C','D'], pDD:['C','D'] })[id.replace(/\d+$/, '')];
+function y8Rule(rk, k){
+  const P = PAT_NEW[k];
+  const fill = (arr, n, def) => Array.from({ length:n }, (_, i) => (arr || [])[i] || def);
+  const A = fill(P.A, 8, 'B');
+  let B = fill(P.B, 8, 'C'), Cu = fill(P.Cu, 8, 'C'), Cl = fill(P.Cl, 8, 'D');
+  let D = (P.D || []).flatMap(c => [c, c]);   // D上位は2グループ（①②）それぞれ
+  if (rk === 'b16'){
+    B = B.map(c => (c === 'A' || c === 'pAB') ? c : 'B');
+    Cu = Cu.map(() => 'B'); Cl = Cl.map(() => 'C');
+    const bCount = () => A.filter(c => c === 'B' || c === 'pAB').length + B.filter(c => c === 'B').length + Cu.filter(c => c === 'B').length + Cl.filter(c => c === 'B').length;
+    for (let i = 7; i >= 0 && bCount() > 16; i--) if (B[i] === 'B') B[i] = 'C';   // 多ければBの下位をCへ
+    for (let i = 0; i < 8 && bCount() < 16; i++) Cl[i] = 'B';                       // 少なければC下位の上からBへ
+    const cKeep = B.filter(c => c === 'C').length + Cl.filter(c => c === 'C').length;
+    D = Array(Math.max(0, 16 - cKeep)).fill('C');
+  }
+  return { k, A, B, Cu, Cl, D };
+}
 let y8Names = false;
+
 // 2027年度の編成（⑤の下の表と同じ並び）を例として使う
 function y8Lineup27(){
   const R = lastResult; if (!R) return null;
@@ -1740,22 +1761,30 @@ function y8Lineup27(){
   return out;
 }
 function y8Build(rk){
-  const rule = Y8R[rk], ex = y8Lineup27() || { K:[], A:[], B:[], C:[], D:[] };
+  const rule = y8Rule(rk, y8K), ex = y8Lineup27() || { K:[], A:[], B:[], C:[], D:[] };
   const nm = (L, i) => y8Names ? (ex[L][i] || '') : '';
   // 2027年終了の行（並び順＝全体の順）
   const rows = [];
-  rows.push({ g:'K', lab:'関東2部', name:y8Names ? '（降格チーム）' : '', code:'A', src:'K', i:0 });
+  for (let i = 0; i < rule.k; i++) rows.push({ g:'K', lab:'関東2部', name:y8Names ? `（降格チーム${rule.k > 1 ? i + 1 : ''}）` : '', code:'A', src:'K', i });
   rule.A.forEach((c, i) => rows.push({ g:'A', lab:`A ${i + 1}位`, name:nm('A', i), code:c, src:'A', i }));
   rule.B.forEach((c, i) => rows.push({ g:'B', lab:`B${i + 1}位`, name:nm('B', i), code:c, src:'B', i }));
   rule.Cu.forEach((c, i) => rows.push({ g:'Cu', lab:`C上位${i + 1}位`, name:nm('C', i), code:c, src:'C', i }));
   rule.Cl.forEach((c, i) => rows.push({ g:'Cl', lab:`C下位${i + 1}位`, name:nm('C', i + 8), code:c, src:'C', i }));
-  for (let i = 0; i < rule.Dn; i++) rows.push({ g:'D', lab:`D上位${i + 1}位`, name:nm('D', i), code:'C', src:'D', i });
+  rule.D.forEach((c, i) => rows.push({ g:'D', lab:`D上位${i + 1}位`, name:nm('D', i), code:c, src:'D', i }));
   rows.forEach((r, k) => r.ord = k);
   const LV = { K:-1, A:0, B:1, C:2, D:3 };
   // 入替戦のペア
-  const pos = {};
-  rows.filter(r => r.code.startsWith('p')).forEach(r => { (pos[r.code] = pos[r.code] || []).push(r); });
-  Object.entries(pos).forEach(([id, rs]) => { rs.sort((a, b) => a.ord - b.ord); rs[0].po = { id, side:'u', other:rs[1] }; rs[1].po = { id, side:'l', other:rs[0] }; });
+  for (const code of ['pAB','pBC','pCD']){
+    const [U, Lo] = Y8PO(code);
+    const ups = rows.filter(r => r.code === code && r.src === U).sort((a, b) => a.ord - b.ord);
+    const los = rows.filter(r => r.code === code && r.src === Lo).sort((a, b) => b.ord - a.ord);
+    ups.forEach((u, i) => { const l = los[i]; if (!l) return; const id = code + i; u.po = { id, side:'u', other:l }; l.po = { id, side:'l', other:u }; });
+  }
+  // 相手のいない入替戦（パターン表で片側だけのもの）は、そのリーグに残ることにする
+  // Dの中だけで入替戦がある場合（関東3チーム降格のとき）：D同士で戦い、勝者がCへ
+  const dd = rows.filter(r => r.code === 'pCD' && !r.po && r.src === 'D');
+  for (let i = 0; i + 1 < dd.length; i += 2){ const id = 'pDD' + i; dd[i].po = { id, side:'u', other:dd[i + 1] }; dd[i + 1].po = { id, side:'l', other:dd[i] }; }
+  rows.filter(r => r.code.startsWith('p') && !r.po).forEach(r => { r.code = r.src === 'K' ? 'A' : r.src; });
   // 2028年度の番号：上から来る（降格・入替戦の下側）→ 残る（入替戦の上側を含む）→ 下から来る
   const slot = new Map();
   for (const T of ['A','B','C']){
@@ -1764,9 +1793,8 @@ function y8Build(rk){
       if (r.po){
         const up = r.po.side === 'u' ? r : r.po.other, lo = r.po.side === 'u' ? r.po.other : r;
         if (r !== up) return;
-        if (up.src === T) items.push({ grp:1, ord:up.ord, key:'PO' + r.po.id, side:'u' });
-        if (lo.src === T || (T === 'B' && lo.src === 'B')) {}
-        const lowerL = { pAB:'B', pBC1:'C', pBC2:'C' }[r.po.id];
+        if (Y8PO(r.po.id)[0] === T) items.push({ grp: LV[up.src] < LV[T] ? 0 : LV[up.src] === LV[T] ? 1 : 2, ord:up.ord, key:'PO' + r.po.id, side:'u' });
+        const lowerL = Y8PO(r.po.id)[1];
         if (lowerL === T) items.push({ grp:0, ord:up.ord, key:'PO' + r.po.id, side:'l' });
         return;
       }
@@ -1777,8 +1805,8 @@ function y8Build(rk){
   }
   const dest = r => {
     if (r.po){
-      const id = r.po.id, lowerL = { pAB:'B', pBC1:'C', pBC2:'C' }[id], upperL = { pAB:'A', pBC1:'B', pBC2:'B' }[id];
-      return { txt:`${upperL}${slot.get(upperL + 'PO' + id + 'u')} or ${lowerL}${slot.get(lowerL + 'PO' + id + 'l')}`, cls:'PO' };
+      const id = r.po.id, [upperL, lowerL] = Y8PO(id);
+      return { txt:`${upperL}${slot.get(upperL + 'PO' + id + 'u')} or ${lowerL === 'D' ? '県D' : lowerL + slot.get(lowerL + 'PO' + id + 'l')}`, cls:'PO' };
     }
     if (r.code === 'K') return { txt:'関東２部', cls:'K' };
     if (r.code === 'D') return { txt:'県D', cls:'D' };
@@ -1794,7 +1822,7 @@ function y8MoveView(rk){
   const tr = r => `<tr><td>${esc(r.lab)}</td><td class="nm${short(r.name) ? ' sm' : ''}" title="${esc(r.name)}">${esc(r.name)}</td><td class="to d-${r.d.cls}"${r.po ? ` data-po="${r.po.id}" data-side="${r.po.side}" data-b="x"` : ''}>${esc(r.d.txt)}</td></tr>`;
   const tb = g => `<table class="mv">${head}<tbody>${rows.filter(r => r.g === g).map(tr).join('')}${g === 'D' ? '<tr><td>その他</td><td></td><td class="to d-D">県D</td></tr>' : ''}</tbody></table>`;
   const title = rk === 'c1' ? '案1　今のまま（B8）' : '案2・案3　Bリーグ16チーム';
-  let h = `<div class="mv-title">関東リーグ1チーム県リーグ降格Ver.<span class="y8-tag" style="margin-left:12px;font-size:14px">${title}</span></div>
+  let h = `<div class="mv-title">関東リーグ${y8K}チーム県リーグ降格Ver.<span class="y8-tag" style="margin-left:12px;font-size:14px">${title}</span></div>
     <div class="mv-wrap"><div class="mv-board" id="y8Board">
       <div class="k">${tb('K')}</div><div class="c1">${tb('A')}</div><div class="c2">${tb('B')}</div>
       <div class="c3">${tb('Cu')}${tb('Cl')}</div><div class="c4">${tb('D')}</div>
@@ -1812,10 +1840,10 @@ function y8Next(rk){
   rows.forEach(r => {
     if (r.po){
       if (r.po.side !== 'u') return;
-      const lo = r.po.other, id = r.po.id, lowerL = { pAB:'B', pBC1:'C', pBC2:'C' }[id], upperL = { pAB:'A', pBC1:'B', pBC2:'B' }[id];
+      const lo = r.po.other, id = r.po.id, [upperL, lowerL] = Y8PO(id);
       const pair = `${pairOf(r)}／${pairOf(lo)}`;
       lists[upperL].push({ no:slot.get(upperL + 'PO' + id + 'u'), name:pair, from:'入替戦勝ち', po:true });
-      lists[lowerL].push({ no:slot.get(lowerL + 'PO' + id + 'l'), name:pair, from:'入替戦負け', po:true });
+      lists[lowerL].push({ no:lowerL === 'D' ? 0 : slot.get(lowerL + 'PO' + id + 'l'), name:pair, from:'入替戦負け', po:true });
       return;
     }
     if (r.code === 'K'){ lists.K.push({ no:0, name:nameOf(r), from:r.lab }); return; }
@@ -1828,7 +1856,7 @@ function y8Next(rk){
   const row = (no, it, L) => `<tr class="${it.po ? 'po' : ''}"><td class="to d-${it.po ? 'PO' : L}">${esc(no)}</td><td class="nm${short(it.name) ? ' sm' : ''}" title="${esc(it.name)}">${esc(it.name)}</td><td>${esc(it.from)}</td></tr>`;
   const tbl = (title, items, L, lab) => `<div class="nx-t"><div class="nx-h">${title}</div><table class="mv">${nHead}<tbody>${items.map((it, i) => row(lab ? lab(it, i) : L + it.no, it, L)).join('')}</tbody></table></div>`;
   const ex2 = y8Lineup27() || { D:[] };
-  (ex2.D || []).slice(Y8R[rk].Dn).forEach(n => lists.D.push({ no:0, name:y8Names ? n : '', from:'D（残留）' }));
+  (ex2.D || []).slice(y8Rule(rk, y8K).D.length).forEach(n => lists.D.push({ no:0, name:y8Names ? n : '', from:'D（残留）' }));
   if (!y8Names) lists.D = lists.D.filter(x => x.from !== 'D（残留）').concat([{ no:0, name:'', from:'Dのその他のチーム' }]);
   ['A','B','C'].forEach(L => lists[L].sort((a, b) => a.no - b.no));
   // ⑤移行表と同じ横並び：[関東・A] [B（縦に2つ）] [C1・C2] [D]
@@ -1908,10 +1936,11 @@ function renderY28(){
   nav.innerHTML = pages.map(([k, l]) => `<button type="button" data-y8="${k}" class="${k === y28 ? 'on' : ''}">${l}</button>`).join('');
   body.innerHTML = y28 === 'mv1' ? y8MoveView('c1') : y28 === 'mv16' ? y8MoveView('b16') : y28 === 'cmp' ? y28Compare() : y28 === 'move' ? y28Move() : y28Case(y28);
   if (y28.startsWith('mv')){
-    body.insertAdjacentHTML('afterbegin', `<label class="y8-nm${y8Names ? ' on' : ''}"><input type="checkbox" id="y8Nm" ${y8Names ? 'checked' : ''}><span><b>${y8Names ? 'チーム名を表示中' : 'チーム名を表示する'}</b><small>${y8Names ? '例：今の並び順で終わった場合' : '今の並び順で終わった場合の例'}</small></span></label>`);
+    body.insertAdjacentHTML('afterbegin', `<div class="y8-ctl"><div class="y8-k"><b>関東2部から県リーグへ降格</b>${[0,1,2,3].map(k => `<button type="button" data-y8k="${k}" class="${k === y8K ? 'on' : ''}">${k}チーム</button>`).join('')}</div><label class="y8-nm${y8Names ? ' on' : ''}"><input type="checkbox" id="y8Nm" ${y8Names ? 'checked' : ''}><span><b>${y8Names ? 'チーム名を表示中' : 'チーム名を表示する'}</b><small>${y8Names ? '例：今の並び順で終わった場合' : '今の並び順で終わった場合の例'}</small></span></label></div>`);
     requestAnimationFrame(() => { drawMoveArrows('y8Board', 'y8Svg'); fitNx(); });
   }
 }
+document.getElementById('y8Body').addEventListener('click', e => { const b = e.target.closest('button[data-y8k]'); if (b){ y8K = +b.dataset.y8k; renderY28(); } });
 document.getElementById('y8Body').addEventListener('change', e => { if (e.target.id === 'y8Nm'){ y8Names = e.target.checked; renderY28(); } });
 document.getElementById('y8Nav').addEventListener('click', e => { const b = e.target.closest('button[data-y8]'); if (b){ y28 = b.dataset.y8; renderY28(); } });
 renderY28();
