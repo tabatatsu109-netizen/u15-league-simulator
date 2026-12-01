@@ -199,6 +199,8 @@ table.cmp th.on{background:var(--accent);color:var(--bg)}
 :root{ --mvA:#fbe2d5; --mvB:#dceaf7; --mvC:#c6e0b4; --mvPO:#ffff00; --mvOUT:#ff0000; --mvHead:#7f7f7f; --mvLine:#1d2430; --mvCell:#ffffff; --mvInk:#1d2430; --mvArrow:#4472c4; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --mvCell:#f4f6f9; } }
 .nx-g{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start;color:var(--mvInk)}
+.nx-rows{display:flex;flex-direction:column;gap:16px;color:var(--mvInk)}
+.nx-row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 .nx-h{font-weight:700;font-size:14px;margin:0 0 4px;color:var(--ink);min-height:20px}
 .nx table.mv tr.po td{background:var(--mvPO)}
 .nx table.mv tr.nw td.nm{color:#1f63b5;font-weight:700}
@@ -1724,6 +1726,7 @@ function y8Lineup27(){
     R.pos.filter(p => p.b !== 'CD' && (p.b[0] === L || p.b[1] === L)).forEach(p => out[L][slot[L + ':PO' + p.id] - 1] = p.b[0] === L ? p.upper.name : p.lower.name);
   }
   out.K = R.teams.filter(t => t.kanto).map(t => t.name);
+  out.D = R.teams.filter(t => t.dest === 'D').sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix).map(t => t.name);
   return out;
 }
 function y8Build(rk){
@@ -1736,7 +1739,7 @@ function y8Build(rk){
   rule.B.forEach((c, i) => rows.push({ g:'B', lab:`B${i + 1}位`, name:nm('B', i), code:c, src:'B', i }));
   rule.Cu.forEach((c, i) => rows.push({ g:'Cu', lab:`C上位${i + 1}位`, name:nm('C', i), code:c, src:'C', i }));
   rule.Cl.forEach((c, i) => rows.push({ g:'Cl', lab:`C下位${i + 1}位`, name:nm('C', i + 8), code:c, src:'C', i }));
-  for (let i = 0; i < rule.Dn; i++) rows.push({ g:'D', lab:`D上位${i + 1}位`, name:'', code:'C', src:'D', i });
+  for (let i = 0; i < rule.Dn; i++) rows.push({ g:'D', lab:`D上位${i + 1}位`, name:nm('D', i), code:'C', src:'D', i });
   rows.forEach((r, k) => r.ord = k);
   const LV = { K:-1, A:0, B:1, C:2, D:3 };
   // 入替戦のペア
@@ -1805,7 +1808,7 @@ function y8Next(rk){
       return;
     }
     if (r.code === 'K'){ lists.K.push({ no:0, name:nameOf(r), from:r.lab }); return; }
-    if (r.code === 'D') return;
+    if (r.code === 'D'){ lists.D.push({ no:0, name:nameOf(r), from:r.lab }); return; }
     lists[r.code].push({ no:slot.get(r.code + 'R' + r.ord), name:nameOf(r), from:r.lab });
   });
   const ex = y8Lineup27() || { K:[] };
@@ -1813,25 +1816,24 @@ function y8Next(rk){
   const nHead = `<colgroup><col class="d"><col class="n"><col class="r"></colgroup><thead><tr><th>2028年</th><th>チーム</th><th>2027年</th></tr></thead>`;
   const row = (no, it, L) => `<tr class="${it.po ? 'po' : ''}"><td class="to d-${it.po ? 'PO' : L}">${esc(no)}</td><td class="nm${short(it.name) ? ' sm' : ''}" title="${esc(it.name)}">${esc(it.name)}</td><td>${esc(it.from)}</td></tr>`;
   const tbl = (title, items, L, lab) => `<div class="nx-t"><div class="nx-h">${title}</div><table class="mv">${nHead}<tbody>${items.map((it, i) => row(lab ? lab(it, i) : L + it.no, it, L)).join('')}</tbody></table></div>`;
-  const nx = [];
-  // 関東2部（山梨）：2027年の関東残留は不明なので、A1位の行き先だけ
-  nx.push(tbl('関東2部へ', lists.K, 'K', () => '関東2部'));
+  const ex2 = y8Lineup27() || { D:[] };
+  (ex2.D || []).slice(Y8R[rk].Dn).forEach(n => lists.D.push({ no:0, name:y8Names ? n : '', from:'D（残留）' }));
+  if (!y8Names) lists.D = lists.D.filter(x => x.from !== 'D（残留）').concat([{ no:0, name:'', from:'Dのその他のチーム' }]);
   ['A','B','C'].forEach(L => lists[L].sort((a, b) => a.no - b.no));
-  nx.push(tbl(`Aリーグ ${lists.A.length}チーム`, lists.A, 'A'));
+  const rowsH = [];
+  rowsH.push([tbl('関東2部へ', lists.K, 'K', () => '関東2部'), tbl(`Aリーグ ${lists.A.length}チーム`, lists.A, 'A')]);
   if (rk === 'c1'){
-    nx.push(tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B'));
+    rowsH.push([tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B')]);
   } else {
     // スネーク方式：シード1〜16（上から来たチームが上位、Cから上がったチームが下位）
     const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
     const pick = ns => ns.map(n => ({ ...lists.B[n - 1], seed:n })).filter(x => x.name);
-    nx.push(tbl('B-α 8チーム', pick(al), 'B', it => 'シード' + it.seed));
-    nx.push(tbl('B-β 8チーム', pick(be), 'B', it => 'シード' + it.seed));
+    rowsH.push([tbl('Bリーグ B-α 8チーム', pick(al), 'B', it => 'シード' + it.seed), tbl('Bリーグ B-β 8チーム', pick(be), 'B', it => 'シード' + it.seed)]);
   }
-  const half = Math.ceil(lists.C.length / 2);
-  nx.push(tbl(`Cリーグ ${lists.C.length}チーム`, lists.C.slice(0, half), 'C'));
-  nx.push(tbl('&nbsp;', lists.C.slice(half), 'C'));
+  rowsH.push([tbl(`Cリーグ ${lists.C.length}チーム`, lists.C, 'C'), tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')]);
+  const nx = rowsH.map(r => `<div class="nx-row">${r.join('')}</div>`);
   const note = rk === 'c1' ? '' : 'B-α・B-βは、上のシード順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。';
-  return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-g">${nx.join('')}</div><p class="hint">${note}Dリーグは、2027年度のDの分け方が決まってから入れます。</p></div>`;
+  return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-rows">${nx.join('')}</div><p class="hint">${note}Dリーグのチームは、2027年度のDの並び順を仮の順位にした例です（Dの分け方はこれから決めます）。</p></div>`;
 }
 
 function y28Band(c, lg){
