@@ -1684,15 +1684,15 @@ const Y28 = {
     leagues:[
       { L:'A', n:8, fmt:'2回戦総当たり', games:'14試合', stages:[[['Aリーグ', 8]]] },
       { L:'B', n:16, fmt:'前期：8×2グループ（1回戦）→ 後期：上位・下位に組み直し（1回戦）', games:'14試合', stages:[[['B-α', 8], ['B-β', 8]], [['B上位', 8], ['B下位', 8]]], arrow:'各グループの1〜4位 → B上位\n5〜8位 → B下位' },
-      { L:'C', n:16, fmt:'前期：8×2グループ → 後期：上位・下位に組み直し', games:'14試合', stages:[[['C1', 8], ['C2', 8]], [['C上位', 8], ['C下位', 8]]] },
-      { L:'D', n:'約10', fmt:'D上位・交流など', games:'', stages:[[['Dリーグ', '約10']]] },
+      { L:'C', n:8, fmt:'2回戦総当たり（8チーム1グループ）', games:'14試合', stages:[[['Cリーグ', 8]]] },
+      { L:'D', n:'約18', fmt:'D上位・交流など', games:'', stages:[[['Dリーグ', '約18']]] },
     ],
     moves:{
       AB:[['up', 'B上位1位', 'Aへ自動昇格'], ['po', 'A7位 対 B上位2位', '入替戦'], ['down', 'A8位', 'Bへ自動降格']],
       BC:[['up', 'C上位1・2位', 'Bへ自動昇格'], ['po', 'B下位6位 対 C上位3位', '入替戦'], ['down', 'B下位7・8位', 'Cへ自動降格']],
-      CD:[['up', 'D上位①②の1・2位', 'Cへ自動昇格'], ['down', 'C下位5〜8位', 'Dへ自動降格']],
+      CD:[['up', 'D上位①②の1位', 'Cへ自動昇格'], ['po', 'C6位 対 D上位2位', '入替戦'], ['down', 'C7・8位', 'Dへ自動降格']],
     },
-    facts:{ bN:'16', bGames:'14（前期7＋後期7）', bRound:'8試合', regroup:'あり（前期の順位で上位・下位）', poAB:'1', poBC:'1', d:'約10' },
+    facts:{ bN:'16', bGames:'14（前期7＋後期7）', bRound:'8試合', regroup:'あり（前期の順位で上位・下位）', poAB:'1', poBC:'1', d:'約18（Cは8チーム）' },
     good:['後期は力の近いチーム同士で戦うので、拮抗した試合が増える', 'Cの上位チームもBで真剣勝負ができる', '2025年度に同じ方式で運営した実績がある'],
     bad:['前期（冬・新1年生なし）の結果で後期の組分けが決まる', '前期と後期の間に組み直しの手間がある', 'Bの1節が8試合になり、会場が倍いる'],
   },
@@ -1700,15 +1700,15 @@ const Y28 = {
     leagues:[
       { L:'A', n:8, fmt:'2回戦総当たり', games:'14試合', stages:[[['Aリーグ', 8]]] },
       { L:'B', n:16, fmt:'8×2グループのまま1年間（2回戦総当たり）', games:'14試合', stages:[[['B-α', 8], ['B-β', 8]]], arrow:'1年間このまま' },
-      { L:'C', n:16, fmt:'前期：8×2グループ → 後期：上位・下位に組み直し', games:'14試合', stages:[[['C1', 8], ['C2', 8]], [['C上位', 8], ['C下位', 8]]] },
-      { L:'D', n:'約10', fmt:'D上位・交流など', games:'', stages:[[['Dリーグ', '約10']]] },
+      { L:'C', n:8, fmt:'2回戦総当たり（8チーム1グループ）', games:'14試合', stages:[[['Cリーグ', 8]]] },
+      { L:'D', n:'約18', fmt:'D上位・交流など', games:'', stages:[[['Dリーグ', '約18']]] },
     ],
     moves:{
       AB:[['po', 'B-α1位 対 B-β1位', 'B優勝決定戦'], ['up', '決定戦の勝者', 'Aへ自動昇格'], ['po', 'A7位 対 決定戦の敗者', '入替戦'], ['down', 'A8位', 'Bへ自動降格']],
       BC:[['up', 'C上位1・2位', 'Bへ自動昇格'], ['po', 'B-α7位 対 C上位4位／B-β7位 対 C上位3位', '入替戦'], ['down', 'B-α8位・B-β8位', 'Cへ自動降格']],
-      CD:[['up', 'D上位①②の1・2位', 'Cへ自動昇格'], ['down', 'C下位5〜8位', 'Dへ自動降格']],
+      CD:[['up', 'D上位①②の1位', 'Cへ自動昇格'], ['po', 'C6位 対 D上位2位', '入替戦'], ['down', 'C7・8位', 'Dへ自動降格']],
     },
-    facts:{ bN:'16', bGames:'14（同じ相手と2回）', bRound:'8試合', regroup:'なし', poAB:'2（決定戦＋入替戦）', poBC:'2', d:'約10' },
+    facts:{ bN:'16', bGames:'14（同じ相手と2回）', bRound:'8試合', regroup:'なし', poAB:'2（決定戦＋入替戦）', poBC:'2', d:'約18（Cは8チーム）' },
     good:['今のBリーグが2つ並ぶだけなので、わかりやすい', '前期の結果で後期が決まらない（冬の不利がない）', '同じ相手と2回戦うので、1回目の課題を2回目で試せる', '東京都のT1（16チーム・8×2ブロック）と同じ形'],
     bad:['最初の組分けで強いチームが片寄ると、1年間そのまま', '強いチームと弱いチームの試合が1年中ある（拮抗しにくい）', 'グループが2つあるので、昇格・降格の決め方が少し複雑', 'Bの1節が8試合になり、会場が倍いる'],
   },
@@ -1733,8 +1733,10 @@ function y8Rule(rk, k){
     const bCount = () => A.filter(c => c === 'B' || c === 'pAB').length + B.filter(c => c === 'B').length + Cu.filter(c => c === 'B').length + Cl.filter(c => c === 'B').length;
     for (let i = 7; i >= 0 && bCount() > 16; i--) if (B[i] === 'B') B[i] = 'C';   // 多ければBの下位をCへ
     for (let i = 0; i < 8 && bCount() < 16; i++) Cl[i] = 'B';                       // 少なければC下位の上からBへ
-    const cKeep = B.filter(c => c === 'C').length + Cl.filter(c => c === 'C').length;
-    D = Array(Math.max(0, 16 - cKeep)).fill('C');
+    // Cは8チーム1グループ。多ければC下位の下からDへ、少なければDから上げる
+    let cKeep = B.filter(c => c === 'C').length + Cl.filter(c => c === 'C').length;
+    for (let i = 7; i >= 0 && cKeep > 8; i--) if (Cl[i] === 'C'){ Cl[i] = 'D'; cKeep--; }
+    D = Array(Math.max(0, 8 - cKeep)).fill('C');
   }
   return { k, A, B, Cu, Cl, D };
 }
@@ -1869,10 +1871,12 @@ function y8Next(rk){
   cols.push(rk === 'c1'
     ? `<div class="nx-col">${tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B')}</div>`
     : `<div class="nx-col">${tbl('Bリーグ B-α 8チーム', pick(lists.B, al), 'B', numLab('B'))}${tbl('Bリーグ B-β 8チーム', pick(lists.B, be), 'B', numLab('B'))}</div>`);
-  cols.push(`<div class="nx-col nx-pair">${tbl('Cリーグ C1 8チーム', pick(lists.C, al), 'C', numLab('C'))}${tbl('Cリーグ C2 8チーム', pick(lists.C, be), 'C', numLab('C'))}</div>`);
+  cols.push(rk === 'c1'
+    ? `<div class="nx-col nx-pair">${tbl('Cリーグ C1 8チーム', pick(lists.C, al), 'C', numLab('C'))}${tbl('Cリーグ C2 8チーム', pick(lists.C, be), 'C', numLab('C'))}</div>`
+    : `<div class="nx-col">${tbl(`Cリーグ ${lists.C.length}チーム`, lists.C, 'C')}</div>`);
   cols.push(`<div class="nx-col">${tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')}</div>`);
   const nx = [`<div class="nx-fit"><div class="nx-cols" id="nxCols">${cols.join('')}</div></div>`];
-  const note = (rk === 'c1' ? '' : 'B-α・B-βは、前年の順位の順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。';
+  const note = (rk === 'c1' ? '' : 'B-α・B-βは、前年の順位の順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + (rk === 'c1' ? 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。' : 'Bを16チームにするときは、Cは8チーム1グループ、残りはDです。');
   return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-rows">${nx.join('')}</div><p class="hint">${note}Dリーグのチームは、2027年度のDの並び順を仮の順位にした例です（Dの分け方はこれから決めます）。</p></div>`;
 }
 
@@ -1915,11 +1919,10 @@ function y28Move(){
     ${row('Bリーグ（8）', '3〜8位（Cへの降格なし）', 6, 'Bリーグ', 'B')}
     ${row('Cリーグ（16）', '後期 C上位1〜8位', 8, 'Bリーグ', 'B')}
     ${row('Cリーグ（16）', '後期 C下位1〜8位（Dへの降格なし）', 8, 'Cリーグ', 'C')}
-    ${row('Dリーグ（約18）', '上位8チーム', 8, 'Cリーグ', 'C')}
-    ${row('Dリーグ（約18）', 'そのほか', '約10', 'Dリーグ', 'D')}
+    ${row('Dリーグ（約18）', '全チーム（Cへの昇格なし）', '約18', 'Dリーグ', 'D')}
   </tbody></table>`;
-  h += `<div class="y8-sum"><span class="b">2028年度 Bリーグ ＝ Aから2 ＋ Bに残る6 ＋ C上位8 ＝ <b>16チーム</b></span><span class="c">Cリーグ ＝ C下位8 ＋ Dから8 ＝ <b>16チーム</b></span></div>`;
-  h += '<p class="hint">2027年度の終わりに、Bからの降格とCからの降格をなくします。2027年度の昇格数が変わるので、2027年度が始まる前（12月の監督会議）に決めて知らせる必要があります。</p>';
+  h += `<div class="y8-sum"><span class="b">2028年度 Bリーグ ＝ Aから2 ＋ Bに残る6 ＋ C上位8 ＝ <b>16チーム</b></span><span class="c">Cリーグ ＝ C下位8 ＝ <b>8チーム（1グループ）</b></span></div>`;
+  h += '<p class="hint">2027年度の終わりに、Bからの降格とCからの降格をなくします。Cは8チーム1グループになり、残りはDです。2027年度の昇格数が変わるので、2027年度が始まる前（12月の監督会議）に決めて知らせる必要があります。</p>';
   return h;
 }
 function fitNx(){
