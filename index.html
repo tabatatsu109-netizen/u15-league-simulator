@@ -199,6 +199,11 @@ table.cmp th.on{background:var(--accent);color:var(--bg)}
 :root{ --mvA:#fbe2d5; --mvB:#dceaf7; --mvC:#c6e0b4; --mvPO:#ffff00; --mvOUT:#ff0000; --mvHead:#7f7f7f; --mvLine:#1d2430; --mvCell:#ffffff; --mvInk:#1d2430; --mvArrow:#4472c4; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --mvCell:#f4f6f9; } }
 .nx-g{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start;color:var(--mvInk)}
+.y8-nm{float:right;display:inline-flex;align-items:center;gap:10px;cursor:pointer;border:2px solid var(--accent);border-radius:10px;padding:6px 14px;background:var(--panel);user-select:none}
+.y8-nm input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.y8-nm b{display:block;font-size:14px;color:var(--accent)}
+.y8-nm small{display:block;font-size:11px;color:var(--muted)}
+.y8-nm.on{background:var(--accent)}.y8-nm.on b,.y8-nm.on small{color:#fff}
 .nx-fit{overflow:hidden}
 .nx-cols{display:flex;gap:22px;align-items:flex-start;width:max-content;transform-origin:0 0}
 .nx-col{display:flex;flex-direction:column;gap:12px}
@@ -1713,7 +1718,7 @@ const Y8R = {
   b16:{ K:['A'], A:['K','A','A','A','A','A','pAB','B'], B:['A','pAB','B','B','B','B','B','B'],
        Cu:['B','B','B','B','B','B','B','B'], Cl:['C','C','C','C','C','C','C','C'], Dn:8 },
 };
-let y8Names = true;
+let y8Names = false;
 // 2027年度の編成（⑤の下の表と同じ並び）を例として使う
 function y8Lineup27(){
   const R = lastResult; if (!R) return null;
@@ -1802,12 +1807,13 @@ function y8MoveView(rk){
 function y8Next(rk){
   const { rows, slot } = y8Build(rk);
   const lists = { K:[], A:[], B:[], C:[], D:[] };
-  const nameOf = r => r.name || r.lab;
+  const nameOf = r => r.name || '';   // チーム名なしのときは空欄（右の列に順位が出る）
+  const pairOf = r => r.name || r.lab;
   rows.forEach(r => {
     if (r.po){
       if (r.po.side !== 'u') return;
       const lo = r.po.other, id = r.po.id, lowerL = { pAB:'B', pBC1:'C', pBC2:'C' }[id], upperL = { pAB:'A', pBC1:'B', pBC2:'B' }[id];
-      const pair = `${nameOf(r)}／${nameOf(lo)}`;
+      const pair = `${pairOf(r)}／${pairOf(lo)}`;
       lists[upperL].push({ no:slot.get(upperL + 'PO' + id + 'u'), name:pair, from:'入替戦勝ち', po:true });
       lists[lowerL].push({ no:slot.get(lowerL + 'PO' + id + 'l'), name:pair, from:'入替戦負け', po:true });
       return;
@@ -1902,7 +1908,7 @@ function renderY28(){
   nav.innerHTML = pages.map(([k, l]) => `<button type="button" data-y8="${k}" class="${k === y28 ? 'on' : ''}">${l}</button>`).join('');
   body.innerHTML = y28 === 'mv1' ? y8MoveView('c1') : y28 === 'mv16' ? y8MoveView('b16') : y28 === 'cmp' ? y28Compare() : y28 === 'move' ? y28Move() : y28Case(y28);
   if (y28.startsWith('mv')){
-    body.insertAdjacentHTML('afterbegin', `<label class="hint" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;float:right"><input type="checkbox" id="y8Nm" ${y8Names ? 'checked' : ''}> チーム名を入れる（例）</label>`);
+    body.insertAdjacentHTML('afterbegin', `<label class="y8-nm${y8Names ? ' on' : ''}"><input type="checkbox" id="y8Nm" ${y8Names ? 'checked' : ''}><span><b>${y8Names ? 'チーム名を表示中' : 'チーム名を表示する'}</b><small>${y8Names ? '例：今の並び順で終わった場合' : '今の並び順で終わった場合の例'}</small></span></label>`);
     requestAnimationFrame(() => { drawMoveArrows('y8Board', 'y8Svg'); fitNx(); });
   }
 }
