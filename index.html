@@ -199,6 +199,11 @@ table.cmp th.on{background:var(--accent);color:var(--bg)}
 :root{ --mvA:#fbe2d5; --mvB:#dceaf7; --mvC:#c6e0b4; --mvPO:#ffff00; --mvOUT:#ff0000; --mvHead:#7f7f7f; --mvLine:#1d2430; --mvCell:#ffffff; --mvInk:#1d2430; --mvArrow:#4472c4; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --mvCell:#f4f6f9; } }
 .nx-g{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start;color:var(--mvInk)}
+.nx-fit{overflow:hidden}
+.nx-cols{display:flex;gap:22px;align-items:flex-start;width:max-content;transform-origin:0 0}
+.nx-col{display:flex;flex-direction:column;gap:12px}
+.nx-col.nx-pair{flex-direction:row;gap:0}
+.nx-col.nx-pair .nx-t + .nx-t table{border-left:none}
 .nx-rows{display:flex;flex-direction:column;gap:16px;color:var(--mvInk)}
 .nx-row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 .nx-h{font-weight:700;font-size:14px;margin:0 0 4px;color:var(--ink);min-height:20px}
@@ -1820,24 +1825,18 @@ function y8Next(rk){
   (ex2.D || []).slice(Y8R[rk].Dn).forEach(n => lists.D.push({ no:0, name:y8Names ? n : '', from:'D（残留）' }));
   if (!y8Names) lists.D = lists.D.filter(x => x.from !== 'D（残留）').concat([{ no:0, name:'', from:'Dのその他のチーム' }]);
   ['A','B','C'].forEach(L => lists[L].sort((a, b) => a.no - b.no));
-  const rowsH = [];
-  rowsH.push([tbl('関東2部へ', lists.K, 'K', () => '関東2部'), tbl(`Aリーグ ${lists.A.length}チーム`, lists.A, 'A')]);
-  if (rk === 'c1'){
-    rowsH.push([tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B')]);
-  } else {
-    // スネーク方式：シード1〜16（上から来たチームが上位、Cから上がったチームが下位）
-    const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
-    const pick = ns => ns.map(n => ({ ...lists.B[n - 1], seed:n })).filter(x => x.name);
-    rowsH.push([tbl('Bリーグ B-α 8チーム', pick(al), 'B', it => 'シード' + it.seed), tbl('Bリーグ B-β 8チーム', pick(be), 'B', it => 'シード' + it.seed)]);
-  }
-  {
-    // Cも8チーム×2グループ（スネーク方式）
-    const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
-    const pick = ns => ns.map(n => lists.C[n - 1] ? { ...lists.C[n - 1], seed:n } : null).filter(x => x && x.name);
-    rowsH.push([tbl('Cリーグ C1 8チーム', pick(al), 'C', it => 'シード' + it.seed), tbl('Cリーグ C2 8チーム', pick(be), 'C', it => 'シード' + it.seed)]);
-  }
-  rowsH.push([tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')]);
-  const nx = rowsH.map(r => `<div class="nx-row">${r.join('')}</div>`);
+  // ⑤移行表と同じ横並び：[関東・A] [B（縦に2つ）] [C1・C2] [D]
+  const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
+  const pick = (list, ns) => ns.map(n => list[n - 1] ? { ...list[n - 1], seed:n } : null).filter(x => x && x.name);
+  const seedLab = it => 'シード' + it.seed;
+  const cols = [];
+  cols.push(`<div class="nx-col">${tbl('関東2部へ', lists.K, 'K', () => '関東2部')}${tbl(`Aリーグ ${lists.A.length}チーム`, lists.A, 'A')}</div>`);
+  cols.push(rk === 'c1'
+    ? `<div class="nx-col">${tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B')}</div>`
+    : `<div class="nx-col">${tbl('Bリーグ B-α 8チーム', pick(lists.B, al), 'B', seedLab)}${tbl('Bリーグ B-β 8チーム', pick(lists.B, be), 'B', seedLab)}</div>`);
+  cols.push(`<div class="nx-col nx-pair">${tbl('Cリーグ C1 8チーム', pick(lists.C, al), 'C', seedLab)}${tbl('Cリーグ C2 8チーム', pick(lists.C, be), 'C', seedLab)}</div>`);
+  cols.push(`<div class="nx-col">${tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')}</div>`);
+  const nx = [`<div class="nx-fit"><div class="nx-cols" id="nxCols">${cols.join('')}</div></div>`];
   const note = (rk === 'c1' ? '' : 'B-α・B-βは、シード順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。';
   return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-rows">${nx.join('')}</div><p class="hint">${note}Dリーグのチームは、2027年度のDの並び順を仮の順位にした例です（Dの分け方はこれから決めます）。</p></div>`;
 }
@@ -1888,6 +1887,14 @@ function y28Move(){
   h += '<p class="hint">2027年度の終わりに、Bからの降格とCからの降格をなくします。2027年度の昇格数が変わるので、2027年度が始まる前（12月の監督会議）に決めて知らせる必要があります。</p>';
   return h;
 }
+function fitNx(){
+  const el = document.getElementById('nxCols'); if (!el) return;
+  const wrap = el.parentElement; el.style.transform = 'none'; wrap.style.height = '';
+  if (!wrap.clientWidth) return;
+  const sc = Math.min(1.4, wrap.clientWidth / el.scrollWidth);
+  el.style.transform = `scale(${sc})`; wrap.style.height = Math.ceil(el.scrollHeight * sc) + 4 + 'px';
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitNx));
 function renderY28(){
   const nav = document.getElementById('y8Nav'), body = document.getElementById('y8Body'); if (!nav) return;
   const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案2・3 B16'], ['c1', '構造図：案1'], ['c2', '構造図：案2 入れ替え型'], ['c3', '構造図：案3 通年型'], ['cmp', '3つの案の比べ']];
@@ -1895,7 +1902,7 @@ function renderY28(){
   body.innerHTML = y28 === 'mv1' ? y8MoveView('c1') : y28 === 'mv16' ? y8MoveView('b16') : y28 === 'cmp' ? y28Compare() : y28 === 'move' ? y28Move() : y28Case(y28);
   if (y28.startsWith('mv')){
     body.insertAdjacentHTML('afterbegin', `<label class="hint" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;float:right"><input type="checkbox" id="y8Nm" ${y8Names ? 'checked' : ''}> チーム名を入れる（例）</label>`);
-    requestAnimationFrame(() => drawMoveArrows('y8Board', 'y8Svg'));
+    requestAnimationFrame(() => { drawMoveArrows('y8Board', 'y8Svg'); fitNx(); });
   }
 }
 document.getElementById('y8Body').addEventListener('change', e => { if (e.target.id === 'y8Nm'){ y8Names = e.target.checked; renderY28(); } });
