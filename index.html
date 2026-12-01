@@ -445,7 +445,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
 <main>
   <div class="tabs noprint" id="tabs">
     <button data-tab="teams" class="on">① <span class="y0"></span>年度最終結果</button>
-    <button data-tab="input">② 条件</button>
+    <button data-tab="input" hidden>② 条件</button>
     <button data-tab="result">③ <span class="y1"></span>年度構造図</button>
     <button data-tab="po">④ 入替戦</button>
     <button data-tab="compare" hidden>案の比較</button>
@@ -1935,7 +1935,7 @@ function fitNx(){
 window.addEventListener('resize', () => requestAnimationFrame(fitNx));
 function renderY28(){
   const nav = document.getElementById('y8Nav'), body = document.getElementById('y8Body'); if (!nav) return;
-  const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案2・3 B16'], ['c1', '構造図：案1']];
+  const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案2・3 B16']];
   nav.innerHTML = pages.map(([k, l]) => `<button type="button" data-y8="${k}" class="${k === y28 ? 'on' : ''}">${l}</button>`).join('');
   body.innerHTML = y28 === 'mv1' ? y8MoveView('c1') : y28 === 'mv16' ? y8MoveView('b16') : y28 === 'cmp' ? y28Compare() : y28 === 'move' ? y28Move() : y28Case(y28);
   if (y28.startsWith('mv')){
