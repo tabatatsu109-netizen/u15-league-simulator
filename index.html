@@ -1935,7 +1935,7 @@ function fitNx(){
 window.addEventListener('resize', () => requestAnimationFrame(fitNx));
 function renderY28(){
   const nav = document.getElementById('y8Nav'), body = document.getElementById('y8Body'); if (!nav) return;
-  const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案2・3 B16'], ['c1', '構造図：案1'], ['c2', '構造図：案2 入れ替え型'], ['c3', '構造図：案3 通年型'], ['cmp', '3つの案の比べ']];
+  const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案2・3 B16'], ['c1', '構造図：案1']];
   nav.innerHTML = pages.map(([k, l]) => `<button type="button" data-y8="${k}" class="${k === y28 ? 'on' : ''}">${l}</button>`).join('');
   body.innerHTML = y28 === 'mv1' ? y8MoveView('c1') : y28 === 'mv16' ? y8MoveView('b16') : y28 === 'cmp' ? y28Compare() : y28 === 'move' ? y28Move() : y28Case(y28);
   if (y28.startsWith('mv')){
