@@ -1833,7 +1833,7 @@ function y8Next(rk){
   ['A','B','C'].forEach(L => lists[L].sort((a, b) => a.no - b.no));
   // ⑤移行表と同じ横並び：[関東・A] [B（縦に2つ）] [C1・C2] [D]
   const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
-  const pick = (list, ns) => ns.map(n => list[n - 1] ? { ...list[n - 1], seed:n } : null).filter(x => x && x.name);
+  const pick = (list, ns) => ns.map(n => list[n - 1] ? { ...list[n - 1], seed:n } : null).filter(x => x);
   const CN = '①②③④⑤⑥⑦⑧⑨⑩';
   const numLab = L => (it, i) => L + CN[i];
   const cols = [];
