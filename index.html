@@ -1830,9 +1830,15 @@ function y8Next(rk){
     const pick = ns => ns.map(n => ({ ...lists.B[n - 1], seed:n })).filter(x => x.name);
     rowsH.push([tbl('Bリーグ B-α 8チーム', pick(al), 'B', it => 'シード' + it.seed), tbl('Bリーグ B-β 8チーム', pick(be), 'B', it => 'シード' + it.seed)]);
   }
-  rowsH.push([tbl(`Cリーグ ${lists.C.length}チーム`, lists.C, 'C'), tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')]);
+  {
+    // Cも8チーム×2グループ（スネーク方式）
+    const al = [1,4,5,8,9,12,13,16], be = [2,3,6,7,10,11,14,15];
+    const pick = ns => ns.map(n => lists.C[n - 1] ? { ...lists.C[n - 1], seed:n } : null).filter(x => x && x.name);
+    rowsH.push([tbl('Cリーグ C1 8チーム', pick(al), 'C', it => 'シード' + it.seed), tbl('Cリーグ C2 8チーム', pick(be), 'C', it => 'シード' + it.seed)]);
+  }
+  rowsH.push([tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')]);
   const nx = rowsH.map(r => `<div class="nx-row">${r.join('')}</div>`);
-  const note = rk === 'c1' ? '' : 'B-α・B-βは、上のシード順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。';
+  const note = (rk === 'c1' ? '' : 'B-α・B-βは、シード順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。';
   return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-rows">${nx.join('')}</div><p class="hint">${note}Dリーグのチームは、2027年度のDの並び順を仮の順位にした例です（Dの分け方はこれから決めます）。</p></div>`;
 }
 
