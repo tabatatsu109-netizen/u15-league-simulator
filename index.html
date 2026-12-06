@@ -566,7 +566,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
     <div class="card">
       <h2>12月の入替戦（<span class="y1"></span>年度に向けて）</h2>
       <p class="hint" id="poNote"></p>
-      <table><thead><tr><th>境目</th><th>上のリーグ側</th><th></th><th>下のリーグ側</th><th>勝ったら／負けたら</th></tr></thead><tbody id="poList"></tbody></table>
+      <table><thead><tr><th>境目</th><th>上のリーグ側</th><th>結果</th><th>下のリーグ側</th><th>勝ったら／負けたら</th></tr></thead><tbody id="poList"></tbody></table>
     </div>
     <div class="card">
       <h2>実施要項</h2>
@@ -942,7 +942,22 @@ function simulate(input){
     } else if (n < 0){ cur = []; const ev = { L, n:-n, method:'surplus', why:`${L}リーグが定員超過`, teams:cur }; events.push(ev); surplus(L, -n); ev.teams = cur.slice(); cur = null; }
   }
 
-  return { events, teams, pos, k, counts:{ A:count('A'), B:count('B'), C:count('C'), D:count('D') }, cap:input.cap };
+  // 4. 入替戦の結果を反映（終わった試合は、勝ち・負けの行き先に置き換える）
+  const poDone = [];
+  for (const p of pos.slice()){
+    if (!p.upper || !p.lower) continue;
+    const r = PO_RESULTS.find(r => [r.a, r.b].includes(p.upper.name) && [r.a, r.b].includes(p.lower.name));
+    if (!r) continue;
+    const W = r.win === p.upper.name ? p.upper : p.lower, Lz = W === p.upper ? p.lower : p.upper;
+    const [U, Lo] = p.b.split('');
+    W.dest = U; Lz.dest = Lo; W.po = null; Lz.po = null;
+    const mk = (t, won) => { const d = t.dest; const k = LI[d] < LI[t.league] ? 'up' : LI[d] > LI[t.league] ? 'down' : 'adj';
+      tag(t, k, `入替戦${won ? '勝ち' : '負け'}・${k === 'up' ? '昇格' : k === 'down' ? '降格' : '残留'}`, `${r.score}`); };
+    mk(W, true); mk(Lz, false);
+    pos.splice(pos.indexOf(p), 1); poDone.push({ p, r, W, L:Lz });
+  }
+
+  return { events, teams, pos, poDone, k, counts:{ A:count('A'), B:count('B'), C:count('C'), D:count('D') }, cap:input.cap };
 }
 
 // ───────── 表示 ─────────
@@ -956,7 +971,7 @@ function render(){
   const { teams, pos } = R;
   document.getElementById('verPill').textContent = `関東${R.k}チーム降格Ver.`;
   document.getElementById('summary').innerHTML =
-    `A ${R.counts.A}／${R.cap.A}　B ${R.counts.B}／${R.cap.B}　C ${R.counts.C}／${R.cap.C}　D ${R.counts.D}<br>12月の入替戦 ${pos.length} 試合`;
+    `A ${R.counts.A}／${R.cap.A}　B ${R.counts.B}／${R.cap.B}　C ${R.counts.C}／${R.cap.C}　D ${R.counts.D}<br>12月の入替戦 ${pos.length + (R.poDone || []).length} 試合${(R.poDone || []).length ? '（結果反映済み）' : ''}`;
   let html = '';
   // 関東2部（山梨県チーム）
   const kStay = S.kantoTeams.filter(t => !t.down && t.name.trim());
@@ -986,10 +1001,15 @@ function render(){
   document.getElementById('leaving').textContent = '';
   // PO list
   const bname = Object.fromEntries(BOUNDS);
-  document.getElementById('poList').innerHTML = pos.length ? pos.map(p =>
+  const doneRows = (R.poDone || []).map(({ p, r, W, L: Lz }) =>
+    `<tr class="po-done"><td>${bname[p.b]}<br><small>${esc(r.time)}</small></td><td>${esc(p.upper.name)}<br><small>${esc(originLabel(p.upper))}</small></td><td><b>${esc(r.score.split('（')[0])}</b><br><small>${esc((r.score.match(/（.*）/) || [''])[0])}</small></td><td>${esc(p.lower.name)}<br><small>${esc(originLabel(p.lower))}</small></td><td><b>${esc(W.name)}</b> → ${LNAME[W.dest]}リーグ<br>${esc(Lz.name)} → ${LNAME[Lz.dest]}リーグ</td></tr>`).join('');
+  document.getElementById('poList').innerHTML = doneRows + (pos.length ? pos.map(p =>
     `<tr><td>${bname[p.b]}</td><td>${esc(p.upper.name)}<br><small>${esc(originLabel(p.upper))}</small></td><td>対</td><td>${esc(p.lower.name)}<br><small>${esc(originLabel(p.lower))}</small></td><td>勝者 → ${LNAME[p.b[0]]}リーグ<br>敗者 → ${LNAME[p.b[1]]}リーグ</td></tr>`).join('')
-    : '<tr><td colspan="5">入替戦なし</td></tr>';
-  document.getElementById('poNote').textContent = `全部で ${pos.length} 試合。決着がつかない場合はリーグ戦上位チームの勝ち（プレーオフ要綱）。`;
+    : (doneRows ? '' : '<tr><td colspan="5">入替戦なし</td></tr>'));
+  const nd = (R.poDone || []).length;
+  document.getElementById('poNote').textContent = nd
+    ? `全部で ${pos.length + nd} 試合（${nd}試合は結果が出ています。12月5日・押原公園）。結果は②〜⑤の構造図・移行表に反映済みです。`
+    : `全部で ${pos.length} 試合。決着がつかない場合はリーグ戦上位チームの勝ち（プレーオフ要綱）。`;
   // checks
   const checks = [];
   for (const L of ['A','B','C']){
@@ -1034,6 +1054,11 @@ function renderEvents(R){
   if (R.events.filter(e => !e.out).length === 0) li.push('<li>空き枠はできていません（パターン表どおり）</li>');
   document.getElementById('events').innerHTML = li.join('');
 }
+// 入替戦の結果（2026年12月5日・押原公園 審判報告書より）。勝ったチームの名前で決める
+const PO_RESULTS = [
+  { a:'甲府東中学校', b:'ＦＣラーゴ河口湖', score:'1－4（0－3、1－1）', win:'ＦＣラーゴ河口湖', time:'13:30' },
+  { a:'アロンドラFC', b:'フォルトゥナU-14', score:'0－5（0－2、0－3）', win:'フォルトゥナU-14', time:'15:30' },
+];
 const PO_INFO_DEFAULT = y => [
   ['日時・会場', `${y}年12月5日（土）　押原公園人工芝`, 'b'],
   ['第1試合 A↔B', 'キックオフ 13:30（MCM 12:20／ピッチ内アップ 12:30〜13:20／5分前整列）', 'b'],
