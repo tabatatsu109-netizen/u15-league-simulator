@@ -1365,13 +1365,15 @@ function svRank(name, rec){
   if (!g || gdef(g.id).unranked) return '';
   return originLabel({ group:g.id, rank:g.teams.findIndex(t => t.name === name) + 1 });
 }
+// 回答のあとで変わった内容（チームから連絡があったもの）
+const SV_FIX = { '八ヶ岳グランデ':{ '指導者ライセンス':'満たせる' } };
 function svAll(){
   const list = [];
   S.kantoTeams.filter(t => t.name.trim()).forEach(t => list.push(t.name));
   S.groups.forEach(g => g.teams.filter(t => t.name.trim()).forEach(t => list.push(t.name)));
   Object.keys(SV.teams).forEach(n => { if (!list.includes(n)) list.push(n); });
   Object.entries(SV_ALIAS).forEach(([nw, old]) => { const i = list.indexOf(old); if (i >= 0 && list.includes(nw)) list.splice(i, 1); });
-  return list.map(n => { const rec = SV.teams[n] || SV.teams[SV_ALIAS[n]] || null; return { name:n, rec, L:svLeagueOf(n, rec), rank:svRank(n, rec) }; });
+  return list.map(n => { let rec = SV.teams[n] || SV.teams[SV_ALIAS[n]] || null; if (rec && SV_FIX[n]) rec = { ...rec, ...SV_FIX[n] }; return { name:n, rec, L:svLeagueOf(n, rec), rank:svRank(n, rec) }; });
 }
 function svTag(x, color, note){
   const r = x.rank && !/WEST|EAST|新規|関東/.test(x.rank) ? x.rank.replace(/リーグ/, '') : '';
