@@ -1750,7 +1750,7 @@ let y28 = 'mv16';
 // ───── 2027→2028 の移行表（⑤と同じ形）─────
 // 各リーグの順位ごとの行き先。K=関東2部, pAB/pBC1/pBC2=入替戦
 // 関東からの降格数（0〜3）ごとの行き先。案1は2027年度要項のパターン表（PAT_NEW）どおり、
-// 案2・3は2027年度末だけの特別措置（Bからの降格なし・C上位は全部B・C下位は全部残る。Bが16になるよう調整）
+// 案3は2027年度末だけの特別措置（Bからの降格なし・C上位は全部B・C下位は全部残る。Bが16になるよう調整）
 let y8K = 1;
 const Y8PO = id => ({ pAB:['A','B'], pBC:['B','C'], pCD:['C','D'], pDD:['C','D'] })[id.replace(/\d+$/, '')];
 function y8Rule(rk, k){
@@ -1855,7 +1855,7 @@ function y8MoveView(rk){
   const head = `<colgroup><col class="r"><col class="n"><col class="d"></colgroup><thead><tr><th>2027年終了</th><th>チーム</th><th>2028年開始</th></tr></thead>`;
   const tr = r => `<tr><td>${esc(r.lab)}</td><td class="nm${short(r.name) ? ' sm' : ''}" title="${esc(r.name)}">${esc(r.name)}</td><td class="to d-${r.d.cls}"${r.po ? ` data-po="${r.po.id}" data-side="${r.po.side}" data-b="x"` : ''}>${esc(r.d.txt)}</td></tr>`;
   const tb = g => `<table class="mv">${head}<tbody>${rows.filter(r => r.g === g).map(tr).join('')}${g === 'D' ? '<tr><td>その他</td><td></td><td class="to d-D">県D</td></tr>' : ''}</tbody></table>`;
-  const title = rk === 'c1' ? '案1　今のまま（B8）' : '案2・案3　Bリーグ16チーム';
+  const title = rk === 'c1' ? '案1　今のまま（B8）' : '案3　Bリーグ16チーム・通年型';
   let h = `<div class="mv-title">関東リーグ${y8K}チーム県リーグ降格Ver.<span class="y8-tag" style="margin-left:12px;font-size:14px">${title}</span></div>
     <div class="mv-wrap"><div class="mv-board" id="y8Board">
       <div class="k">${tb('K')}</div><div class="c1">${tb('A')}</div><div class="c2">${tb('B')}</div>
@@ -1902,13 +1902,13 @@ function y8Next(rk){
   cols.push(`<div class="nx-col">${tbl('関東2部へ', lists.K, 'K', () => '関東2部')}${tbl(`Aリーグ ${lists.A.length}チーム`, lists.A, 'A')}</div>`);
   cols.push(rk === 'c1'
     ? `<div class="nx-col">${tbl(`Bリーグ ${lists.B.length}チーム`, lists.B, 'B')}</div>`
-    : `<div class="nx-col">${tbl('Bリーグ B-α 8チーム', pick(lists.B, al), 'B', numLab('B'))}${tbl('Bリーグ B-β 8チーム', pick(lists.B, be), 'B', numLab('B'))}</div>`);
+    : `<div class="nx-col">${tbl('Bリーグ B-α 8チーム（1年間このグループ）', pick(lists.B, al), 'B', numLab('B'))}${tbl('Bリーグ B-β 8チーム（1年間このグループ）', pick(lists.B, be), 'B', numLab('B'))}</div>`);
   cols.push(rk === 'c1'
     ? `<div class="nx-col nx-pair">${tbl('Cリーグ C1 8チーム', pick(lists.C, al), 'C', numLab('C'))}${tbl('Cリーグ C2 8チーム', pick(lists.C, be), 'C', numLab('C'))}</div>`
     : `<div class="nx-col">${tbl(`Cリーグ ${lists.C.length}チーム`, lists.C, 'C')}</div>`);
   cols.push(`<div class="nx-col">${tbl(`Dリーグ ${y8Names ? lists.D.length + 'チーム（例）' : ''}`, lists.D, 'D', () => 'D')}</div>`);
   const nx = [`<div class="nx-fit"><div class="nx-cols" id="nxCols">${cols.join('')}</div></div>`];
-  const note = (rk === 'c1' ? '' : 'B-α・B-βは、前年の順位の順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。案2は前期だけこの分け方、案3は1年間この分け方です。') + (rk === 'c1' ? 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。' : 'Bを16チームにするときは、Cは8チーム1グループ、残りはDです。');
+  const note = (rk === 'c1' ? '' : 'B-α・B-βは、前年の順位の順に交互に分けた例です（スネーク方式。同じクラブが同じグループになるときは隣と入れ替え）。B-α・B-βは1年間このグループのまま、同じ相手と2回ずつ戦います（14試合）。Aへの昇格はB-α1位とB-β1位の優勝決定戦で決めます。') + (rk === 'c1' ? 'Cも同じ方法で8チームずつ2グループ（C1・C2）に分けた例です。' : 'Bを16チームにするときは、Cは8チーム1グループ、残りはDです。');
   return `<div class="nx"><div class="mv-title" style="margin-top:22px">2028年度の編成（例）</div><div class="nx-rows">${nx.join('')}</div><p class="hint">${note}Dリーグのチームは、2027年度のDの並び順を仮の順位にした例です（Dの分け方はこれから決めます）。</p></div>`;
 }
 
@@ -1943,7 +1943,7 @@ function y28Compare(){
 }
 function y28Move(){
   const row = (from, who, n, to, cls) => `<tr><td class="f-${from[0]}">${esc(from)}</td><td>${esc(who)}</td><td class="n">${n}</td><td class="arrow">→</td><td class="t-${cls}">${esc(to)}</td></tr>`;
-  let h = '<div class="y8-head"><h2>2027年度 → 2028年度の移り方（案2・案3のとき）</h2><span class="y8-tag">Bを16チームにする年だけの特別な措置</span></div>';
+  let h = '<div class="y8-head"><h2>2027年度 → 2028年度の移り方（案3のとき）</h2><span class="y8-tag">Bを16チームにする年だけの特別な措置</span></div>';
   h += `<table class="y8-tr"><thead><tr><th>2027年度</th><th>順位</th><th>数</th><th></th><th>2028年度</th></tr></thead><tbody>
     ${row('Aリーグ（8）', '1〜6位、入替戦の勝者', 6, 'Aリーグ（関東の結果で変わる）', 'A')}
     ${row('Aリーグ（8）', '8位、入替戦の負け', 2, 'Bリーグ', 'B')}
@@ -1967,7 +1967,7 @@ function fitNx(){
 window.addEventListener('resize', () => requestAnimationFrame(fitNx));
 function renderY28(){
   const nav = document.getElementById('y8Nav'), body = document.getElementById('y8Body'); if (!nav) return;
-  const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案2・3 B16']];
+  const pages = [['mv1', '移行表：案1 今のまま'], ['mv16', '移行表：案3 B16・通年型']];
   nav.innerHTML = pages.map(([k, l]) => `<button type="button" data-y8="${k}" class="${k === y28 ? 'on' : ''}">${l}</button>`).join('');
   body.innerHTML = y28 === 'mv1' ? y8MoveView('c1') : y28 === 'mv16' ? y8MoveView('b16') : y28 === 'cmp' ? y28Compare() : y28 === 'move' ? y28Move() : y28Case(y28);
   if (y28.startsWith('mv')){
