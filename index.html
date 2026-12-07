@@ -1549,17 +1549,17 @@ function renderCmp(){ const el = document.getElementById('cmpTable'); if (el) el
 let mvCase = null;
 // Dリーグ前期の地区分け（案）。同じクラブは別のグループに分ける
 const D_PLANS = {
-  g2:{ label:'2地区（9チーム×2）', note:'1回戦総当たり8試合。後期は各地区の1〜4位でD上位（8チーム）、5〜9位でD下位・交流。', groups:[
-    ['D-EAST（峡東・甲府東・東部・富士）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd','甲府東2nd','上条・笛南中学校']],
-    ['D-WEST（甲府・甲斐・峡北・峡西・峡南）', ['笛吹JHSWEST','FC YAMANASHI U13','FC甲府北','竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','ユナイテッド韮崎FC second','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
-  ]},
-  g3:{ label:'3地区（6チーム×3）', note:'2回戦総当たり10試合（1回戦なら5試合）。後期は各地区の1・2位と、3位のうち成績のよい2チームでD上位（8チーム）。', groups:[
+  g3:{ label:'3地区（6チーム×3）', note:'1回戦総当たり5試合（2回戦なら10試合）。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。要項案の連絡用LINE「D1・D2・D3・D交流」と同じ形。', groups:[
     ['D1（峡東・甲府東）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','甲府東2nd','上条・笛南中学校']],
     ['D2（甲府・東部・富士）', ['FC甲府北','笛吹JHSWEST','FC YAMANASHI U13','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd']],
     ['D3（甲斐・峡北・峡西・峡南）', ['竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','ユナイテッド韮崎FC second','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
   ]},
+  g2:{ label:'2地区（9チーム×2）', note:'1回戦総当たり8試合（9チームなので毎節1チームが休み、9節かかる）。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。', groups:[
+    ['D-EAST（峡東・甲府東・東部・富士）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd','甲府東2nd','上条・笛南中学校']],
+    ['D-WEST（甲府・甲斐・峡北・峡西・峡南）', ['笛吹JHSWEST','FC YAMANASHI U13','FC甲府北','竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','ユナイテッド韮崎FC second','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
+  ]},
 };
-let dPlan = 'g2';
+let dPlan = 'g3';
 function renderMove(){
   const box = document.getElementById('mvBody'); if (!box) return;
   const isSel = (b, set) => Object.entries(set).every(([k, v]) => S.methods[b][k] === v || (k === 'max' && S.methods[b].w !== 'po' && S.methods[b].d !== 'po'));
