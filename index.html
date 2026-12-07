@@ -1632,7 +1632,7 @@ function renderMove(){
   nx.push(nTbl([...kStay, ...kUp], `関東2部（山梨）${kStay.length + kUp.length}チーム`));
   for (const L of ['A','B','C']){
     const items = [];
-    R.teams.filter(t => t.dest === L).forEach(t => items.push({ no:slot[L + ':' + t.name], html:n => nRow(L + n, t.name, fromLbl(t)) }));
+    R.teams.filter(t => t.dest === L).forEach(t => items.push({ no:slot[L + ':' + t.name], fromD:t.league === 'D', html:n => nRow(L + n, t.name, fromLbl(t)) }));
     R.pos.filter(p => p.b !== 'CD' && (p.b[0] === L || p.b[1] === L)).forEach(p => {
       const win = p.b[0] === L;
       items.push({ no:slot[L + ':PO' + p.id], html:n => nRow(L + n, `${p.upper.name} / ${p.lower.name}`, win ? '入替戦勝ち' : '入替戦負け', 'po') });
@@ -1641,12 +1641,16 @@ function renderMove(){
     const rows = items.map(it => it.html(it.no));
     const name = L === 'C' ? 'Cリーグ' : L + 'リーグ';
     if (L === 'C' && rows.length > 8){
-      // 前期は前年度の順位の順に交互（スネーク）でC1・C2に分ける（2026年度前期と同じ）
-      const g1 = [], g2 = [];
-      items.forEach((it, i) => ([0, 3].includes(i % 4) ? g1 : g2).push(it));
-      const lab = (g, G) => g.map((it, j) => it.html(it.no).replace(`>C${it.no}</td>`, `>${G}-${j + 1}</td>`));
-      nx.push(nTbl(lab(g1, 'C1'), `${name}　C1グループ ${g1.length}チーム`));
-      nx.push(nTbl(lab(g2, 'C2'), `${name}　C2グループ ${g2.length}チーム`));
+      // 前期：上から来たチームとCに残るチームは前年度の順位の順に交互（スネーク）でC1・C2へ。
+      // Dから上がるチームは、残りの枠に抽選で入る
+      const g1 = [], g2 = [], fromD = items.filter(it => it.fromD);
+      items.filter(it => !it.fromD).forEach((it, i) => ([0, 3].includes(i % 4) ? g1 : g2).push(it));
+      const n1 = Math.ceil(rows.length / 2), n2 = rows.length - n1;
+      const lab = (g, G, n) => g.map((it, j) => it.html(it.no).replace(`>C${it.no}</td>`, `>${G}-${j + 1}</td>`))
+        .concat(Array.from({ length:Math.max(0, n - g.length) }, (_, j) => `<tr class="lot"><td class="to d-C">${G}-${g.length + j + 1}</td><td class="nm"><i>抽選（Dから上がるチーム）</i></td><td></td></tr>`));
+      nx.push(nTbl(lab(g1, 'C1', n1), `${name}　C1グループ ${n1}チーム`));
+      nx.push(nTbl(lab(g2, 'C2', n2), `${name}　C2グループ ${n2}チーム`));
+      if (fromD.length) nx.push(nTbl(fromD.map(it => it.html(it.no).replace(`>C${it.no}</td>`, '>抽選</td>')), `Dから上がる ${fromD.length}チーム（C1・C2は抽選）`));
     } else nx.push(nTbl(rows, `${name} ${rows.length}チーム`));
   }
   const dT = R.teams.filter(t => t.dest === 'D').sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix);
@@ -1656,7 +1660,7 @@ function renderMove(){
   if (dRows2.length > half) nx.push(nTbl(dRows2.slice(half), '&nbsp;'));
   box.insertAdjacentHTML('beforeend', `<div class="nx"><div class="mv-title" style="margin-top:22px">${+S.year + 1}年度の編成</div><div class="nx-g">${nx.join('')}</div>
     ${dPlanHtml(dT, nRow, nTbl, fromLbl)}
-    <p class="hint">黄色＝入替戦（勝敗で決まる）　青字＝新規チーム。Cリーグの前期は、前年度の順位（上のリーグから来たチーム → Cに残るチーム → Dから上がるチーム）の順に、C1・C2へ交互に分けています（1番目C1、2・3番目C2、4・5番目C1…。2026年度前期と同じ分け方）。Dリーグの前期の地区分けは案です（同じクラブのチームは別の地区）。</p></div>`);
+    <p class="hint">黄色＝入替戦（勝敗で決まる）　青字＝新規チーム。Cリーグの前期は、上のリーグから来たチームとCに残るチームを前年度の順位の順にC1・C2へ交互に分けています（1番目C1、2・3番目C2、4・5番目C1…）。Dから上がるチームは、残りの枠に抽選で入ります。Dリーグの前期の地区分けは案です（同じクラブのチームは別の地区）。</p></div>`);
   requestAnimationFrame(() => drawMoveArrows());
 }
 function dPlanHtml(dT, nRow, nTbl, fromLbl){
