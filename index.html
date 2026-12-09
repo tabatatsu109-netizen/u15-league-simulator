@@ -435,7 +435,7 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
   body{background:#fff;color:#000}
   .card{border:none;padding:0}
 }
-tr.out td{color:var(--muted,#888)}tr.out td.nm{text-decoration:line-through}
+tr.dout td{color:var(--muted,#888)}tr.dout td.nm{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -1662,7 +1662,7 @@ function renderMove(){
   nx.push(nTbl(dRows2.slice(0, half), `Dリーグ ${dRows2.length}チーム`));
   if (dRows2.length > half) nx.push(nTbl(dRows2.slice(half), '&nbsp;'));
   const dOut = R.teams.filter(t => t.dest === 'D' && D_OUT[t.name]);
-  if (dOut.length) nx.push(nTbl(dOut.map(t => nRow('不参加', t.name, D_OUT[t.name], 'out')), `前期に参加しないチーム ${dOut.length}`));
+  if (dOut.length) nx.push(nTbl(dOut.map(t => nRow('不参加', t.name, D_OUT[t.name], 'dout')), `前期に参加しないチーム ${dOut.length}`));
   box.insertAdjacentHTML('beforeend', `<div class="nx"><div class="mv-title" style="margin-top:22px">${+S.year + 1}年度の編成</div><div class="nx-g">${nx.join('')}</div>
     ${dPlanHtml(dT, nRow, nTbl, fromLbl)}
     <p class="hint">黄色＝入替戦（勝敗で決まる）　青字＝新規チーム。Cリーグの前期は、上のリーグから来たチームとCに残るチームを前年度の順位の順にC1・C2へ交互に分けています（1番目C1、2・3番目C2、4・5番目C1…）。Dから上がるチームは、残りの枠に抽選で入ります。Dリーグの前期の地区分けは案です（同じクラブのチームは別の地区）。</p></div>`);
@@ -1677,7 +1677,7 @@ function dPlanHtml(dT, nRow, nTbl, fromLbl){
   });
   const rest = dT.filter(t => !used.has(t.name));
   if (rest.length) tbls.push(nTbl(rest.map(t => nRow('D', t.name, fromLbl(t), t.isNew ? 'nw' : '')), `まだ地区が決まっていないチーム ${rest.length}`));
-  const miss = P.groups.flatMap(g => g[1]).filter(n => !byName[n]);
+  const miss = P.groups.flatMap(g => g[1]).filter(n => !byName[n] && !D_OUT[n]);
   return `<div class="mv-title" style="margin-top:22px">Dリーグ 前期の地区分け（案）　<span class="y8-k" style="vertical-align:middle">${btns}</span></div>
     <div class="nx-g">${tbls.join('')}</div><p class="hint">${esc(P.note)}${miss.length ? `（Dに入っていないため表にないチーム：${esc(miss.join('、'))}）` : ''}</p>`;
 }
