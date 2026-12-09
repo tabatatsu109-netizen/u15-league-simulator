@@ -435,7 +435,6 @@ svg.mv-arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visibl
   body{background:#fff;color:#000}
   .card{border:none;padding:0}
 }
-tr.dout td{color:var(--muted,#888)}tr.dout td.nm{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -654,6 +653,7 @@ const DEFAULT_GROUPS = [
 const DEFAULT_STATUS = Object.assign(Object.fromEntries([
   'RENOVA FC','ヴァンフォーレest','韮崎東・韮崎西中','山梨南中','山梨北・笛川中','敷島中','若草中','勝沼・塩山','浅川中',
   'アロンドラ2nd','竜王中','双葉中学校','玉幡・竜王北','上条中','富竹・笛南','甲府西・南西中','白根巨摩中','河口湖南中',
+  'ユナイテッド韮崎FC second',   // 2027年度前期は不参加（12/9）
 ].map(n => [n, 'absent'])), { 'ALASERIO U-14':'decline' });
 // 新規チーム（アンケート・メールより。Dから）
 const DEFAULT_NEW = [
@@ -764,6 +764,12 @@ function load(){
   if (S.methods.BC.w === 'yoko' && S.methods.BC.d === 'yoko') S.methods.BC.d = 'promote';
   if (!S.poInfo) S.poInfo = null;
   if (!S.patMode) S.patMode = 'auto';
+  // 後から決まった不参加（保存済みのデータにも1回だけ反映）
+  S.absentApplied = S.absentApplied || [];
+  ['ユナイテッド韮崎FC second'].filter(n => !S.absentApplied.includes(n)).forEach(n => {
+    (S.groups || []).forEach(g => (g.teams || []).forEach(t => { if (t.name === n) t.status = 'absent'; }));
+    S.absentApplied.push(n);
+  });
   try { scenarios = JSON.parse(localStorage.getItem(LS_SC)) || []; } catch(e){ scenarios = []; }
 }
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){} }
@@ -1548,18 +1554,16 @@ function renderCmp(){ const el = document.getElementById('cmpTable'); if (el) el
 
 // ───────── ⑦ 移行表 ─────────
 let mvCase = null;
-// 次の年度の前期に参加しないチーム（Dの編成・地区分けから外す）
-const D_OUT = { 'ユナイテッド韮崎FC second':'2027年度前期は不参加' };
 // Dリーグ前期の地区分け（案）。同じクラブは別のグループに分ける
 const D_PLANS = {
   g3:{ label:'3地区（6・6・5チーム）', note:'D1・D2は6チームで1回戦総当たり5試合、D3は5チームで4試合（毎節1チームが休み）。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。要項案の連絡用LINE「D1・D2・D3・D交流」と同じ形。', groups:[
     ['D1（峡東・甲府東）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','甲府東2nd','上条・笛南中学校']],
     ['D2（甲府・東部・富士）', ['FC甲府北','笛吹JHSWEST','FC YAMANASHI U13','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd']],
-    ['D3（甲斐・峡北・峡西・峡南）', ['竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','ユナイテッド韮崎FC second','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
+    ['D3（甲斐・峡北・峡西・峡南）', ['竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
   ]},
   g2:{ label:'2地区（9・8チーム）', note:'EASTは9チームで1回戦総当たり8試合（毎節1チームが休み、9節かかる）、WESTは8チームで7試合。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。', groups:[
     ['D-EAST（峡東・甲府東・東部・富士）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd','甲府東2nd','上条・笛南中学校']],
-    ['D-WEST（甲府・甲斐・峡北・峡西・峡南）', ['笛吹JHSWEST','FC YAMANASHI U13','FC甲府北','竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','ユナイテッド韮崎FC second','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
+    ['D-WEST（甲府・甲斐・峡北・峡西・峡南）', ['笛吹JHSWEST','FC YAMANASHI U13','FC甲府北','竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
   ]},
 };
 let dPlan = 'g3';
@@ -1656,13 +1660,11 @@ function renderMove(){
       if (fromD.length) nx.push(nTbl(fromD.map(it => it.html(it.no).replace(`>C${it.no}</td>`, '>抽選</td>')), `Dから上がる ${fromD.length}チーム（C1・C2は抽選）`));
     } else nx.push(nTbl(rows, `${name} ${rows.length}チーム`));
   }
-  const dT = R.teams.filter(t => t.dest === 'D' && !D_OUT[t.name]).sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix);
+  const dT = R.teams.filter(t => t.dest === 'D').sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix);
   const dRows2 = dT.map(t => nRow('D', t.name, fromLbl(t), t.isNew ? 'nw' : ''));
   const half = Math.ceil(dRows2.length / 2);
   nx.push(nTbl(dRows2.slice(0, half), `Dリーグ ${dRows2.length}チーム`));
   if (dRows2.length > half) nx.push(nTbl(dRows2.slice(half), '&nbsp;'));
-  const dOut = R.teams.filter(t => t.dest === 'D' && D_OUT[t.name]);
-  if (dOut.length) nx.push(nTbl(dOut.map(t => nRow('不参加', t.name, D_OUT[t.name], 'dout')), `前期に参加しないチーム ${dOut.length}`));
   box.insertAdjacentHTML('beforeend', `<div class="nx"><div class="mv-title" style="margin-top:22px">${+S.year + 1}年度の編成</div><div class="nx-g">${nx.join('')}</div>
     ${dPlanHtml(dT, nRow, nTbl, fromLbl)}
     <p class="hint">黄色＝入替戦（勝敗で決まる）　青字＝新規チーム。Cリーグの前期は、上のリーグから来たチームとCに残るチームを前年度の順位の順にC1・C2へ交互に分けています（1番目C1、2・3番目C2、4・5番目C1…）。Dから上がるチームは、残りの枠に抽選で入ります。Dリーグの前期の地区分けは案です（同じクラブのチームは別の地区）。</p></div>`);
@@ -1677,7 +1679,7 @@ function dPlanHtml(dT, nRow, nTbl, fromLbl){
   });
   const rest = dT.filter(t => !used.has(t.name));
   if (rest.length) tbls.push(nTbl(rest.map(t => nRow('D', t.name, fromLbl(t), t.isNew ? 'nw' : '')), `まだ地区が決まっていないチーム ${rest.length}`));
-  const miss = P.groups.flatMap(g => g[1]).filter(n => !byName[n] && !D_OUT[n]);
+  const miss = P.groups.flatMap(g => g[1]).filter(n => !byName[n]);
   return `<div class="mv-title" style="margin-top:22px">Dリーグ 前期の地区分け（案）　<span class="y8-k" style="vertical-align:middle">${btns}</span></div>
     <div class="nx-g">${tbls.join('')}</div><p class="hint">${esc(P.note)}${miss.length ? `（Dに入っていないため表にないチーム：${esc(miss.join('、'))}）` : ''}</p>`;
 }
@@ -1830,7 +1832,7 @@ function y8Lineup27(){
     R.pos.filter(p => p.b !== 'CD' && (p.b[0] === L || p.b[1] === L)).forEach(p => out[L][slot[L + ':PO' + p.id] - 1] = p.b[0] === L ? p.upper.name : p.lower.name);
   }
   out.K = R.teams.filter(t => t.kanto).map(t => t.name);
-  out.D = R.teams.filter(t => t.dest === 'D' && !D_OUT[t.name]).sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix).map(t => t.name);
+  out.D = R.teams.filter(t => t.dest === 'D').sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.ix - b.ix).map(t => t.name);
   return out;
 }
 function y8Build(rk){
