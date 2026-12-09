@@ -645,9 +645,9 @@ const DEFAULT_GROUPS = [
   { id:'Cu', name:'C上位リーグ', league:'C', teams:['トラベッソ','ヴァンフォーレest','フォルトゥナU-14','ALASERIO U-14','FUJI INFINITY U15B','城南中','韮崎東・韮崎西中'] },
   { id:'Cl', name:'C下位リーグ', league:'C', teams:['玉穂中','山梨南中','山梨北・笛川中','押原中','甲府南中','敷島中','若草中','韮崎SCJY'] },
   { id:'D1', name:'D上位①',      league:'D', promo:true, teams:['avanco.fc（アバンソ）','FC FUEFUKI','長坂・高根・須玉','駿台甲府中','FCラーゴ2nd','アロンドラ2nd','双葉中学校','竜王中'] },
-  { id:'D2', name:'D上位②',      league:'D', promo:true, teams:['笛吹JHS EAST U15','勝沼・塩山','田富中','浅川中','笛吹JHSFC','玉幡・竜王北','上条中','富竹・笛南'] },
+  { id:'D2', name:'D上位②',      league:'D', promo:true, teams:['笛吹JHS EAST U15','勝沼・塩山','田富中','浅川中','笛吹JHS WEST U15','玉幡・竜王北','上条中','富竹・笛南'] },
   { id:'DW', name:'D交流WEST',   league:'D', unranked:true, teams:['FC甲府北','甲府西・南西中','櫛形・八田中','ユナイテッド韮崎FC second','甲府東2nd','白根巨摩中','増穂Glanz SC'] },
-  { id:'DE', name:'D交流EAST',   league:'D', unranked:true, teams:['FC FUEFUKI 2nd','うえのはらクラブ','河口湖南中','FC Azul 2nd','笛吹JHSEAST2nd','笛吹JHSWEST','大月東・河口湖南中'] },
+  { id:'DE', name:'D交流EAST',   league:'D', unranked:true, teams:['FC FUEFUKI 2nd','うえのはらクラブ','河口湖南中','FC Azul 2nd','笛吹JHS EAST U15セカンド','笛吹JHS WEST U15セカンド','大月東・河口湖南中'] },
 ];
 // 2027年度に参加しないチーム（委員長の略図11/13・アンケート11/24より）。合同・地域クラブに移るチームも含む
 const DEFAULT_STATUS = Object.assign(Object.fromEntries([
@@ -658,16 +658,17 @@ const DEFAULT_STATUS = Object.assign(Object.fromEntries([
 // 新規チーム（アンケート・メールより。Dから）
 const DEFAULT_NEW = [
   'Koshu City FC','上条・笛南中学校','竜王・玉幡・竜王北','若草・白根巨摩・八田中','敷島・双葉（甲斐市地域クラブ）','FC YAMANASHI','FC YAMANASHI U13',
+  '笛吹JHSフットボールクラブ',   // 12/9 追加の申し込み
 ].map(n => ({ name:n, league:'D' }));
 // アンケートで使われている旧名（名前を変えたチーム）
-const SV_ALIAS = { 'ユナイテッド韮崎FC U-15':'ユナイテッドFC-U15', 'avanco.fc（アバンソ）':'アバンソ', '笛吹JHSFC':'笛吹JHS WESTレッド', '笛吹JHSEAST2nd':'笛吹JHS EAST U14', '笛吹JHSWEST':'笛吹JHS WESTブルー', '大月東・河口湖南中':'大月東中', 'フォルトゥナU-15':'フォルトゥナSC', 'FC FUEFUKI 2nd':'FC FUEFUKI U14' };
+const SV_ALIAS = { 'ユナイテッド韮崎FC U-15':'ユナイテッドFC-U15', 'avanco.fc（アバンソ）':'アバンソ', '笛吹JHS WEST U15':'笛吹JHS WESTレッド', '笛吹JHS EAST U15セカンド':'笛吹JHS EAST U14', '笛吹JHS WEST U15セカンド':'笛吹JHS WESTブルー', '大月東・河口湖南中':'大月東中', 'フォルトゥナU-15':'フォルトゥナSC', 'FC FUEFUKI 2nd':'FC FUEFUKI U14' };
 const DEFAULT_KANTO = [ { name:'ヴァンフォーレ甲府U-15', down:false }, { name:'アメージングアカデミー', down:false }, { name:'フォルトゥナU-15', down:true } ];
 // 同じクラブのチーム（同じリーグに入らないかチェック）
 const CLUBS = [
   ['フォルトゥナU-15','フォルトゥナU-14'],['ALASERIO','ALASERIO U-14'],['FUJI INFINITY U15','FUJI INFINITY U15B'],
   ['Ｕスポーツクラブ','Uスポーツセカンド'],['ＦＣラーゴ河口湖','FCラーゴ2nd'],['アロンドラFC','アロンドラ2nd'],['FC Azul','FC Azul 2nd'],
   ['ユナイテッド韮崎FC U-15','ユナイテッド韮崎FC second'],['甲府東中学校','甲府東2nd'],['FC FUEFUKI','FC FUEFUKI 2nd'],
-  ['笛吹JHS EAST U15','笛吹JHSEAST2nd'],['笛吹JHSFC','笛吹JHSWEST'],
+  ['笛吹JHS EAST U15','笛吹JHS EAST U15セカンド'],['笛吹JHS WEST U15','笛吹JHS WEST U15セカンド'],
 ];
 
 // 昇降格パターン表（U15リーグ昇降格.pdf）：K=関東, pAB/pBC/pCD=入替戦
@@ -757,7 +758,7 @@ function load(){
   }
   if (!S.year) S.year = 2026;
   // チーム名の変更（保存済みのデータにも反映）
-  const RENAMED = { 'FC FUEFUKI U14':'FC FUEFUKI 2nd' };
+  const RENAMED = { 'FC FUEFUKI U14':'FC FUEFUKI 2nd', '笛吹JHSFC':'笛吹JHS WEST U15', '笛吹JHSEAST2nd':'笛吹JHS EAST U15セカンド', '笛吹JHSWEST':'笛吹JHS WEST U15セカンド' };
   (S.groups || []).forEach(g => (g.teams || []).forEach(t => { if (RENAMED[t.name]) t.name = RENAMED[t.name]; }));
   // 「要項の文言どおり」（降格ゼロになる案）は廃止：残っていれば最初の設定に戻す
   if (S.methods.AB.w === 'yoko') S.methods.AB.w = 'cancelPO';
@@ -769,6 +770,12 @@ function load(){
   ['ユナイテッド韮崎FC second'].filter(n => !S.absentApplied.includes(n)).forEach(n => {
     (S.groups || []).forEach(g => (g.teams || []).forEach(t => { if (t.name === n) t.status = 'absent'; }));
     S.absentApplied.push(n);
+  });
+  // 後から決まった新規チーム（保存済みのデータにも1回だけ反映）
+  S.newApplied = S.newApplied || [];
+  [['笛吹JHSフットボールクラブ','D']].filter(([n]) => !S.newApplied.includes(n)).forEach(([n, L]) => {
+    if (!(S.newTeams || []).some(t => t.name === n)) (S.newTeams = S.newTeams || []).push({ name:n, league:L });
+    S.newApplied.push(n);
   });
   try { scenarios = JSON.parse(localStorage.getItem(LS_SC)) || []; } catch(e){ scenarios = []; }
 }
@@ -1556,14 +1563,14 @@ function renderCmp(){ const el = document.getElementById('cmpTable'); if (el) el
 let mvCase = null;
 // Dリーグ前期の地区分け（案）。同じクラブは別のグループに分ける
 const D_PLANS = {
-  g3:{ label:'3地区（6・6・5チーム）', note:'D1・D2は6チームで1回戦総当たり5試合、D3は5チームで4試合（毎節1チームが休み）。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。要項案の連絡用LINE「D1・D2・D3・D交流」と同じ形。', groups:[
-    ['D1（峡東・甲府東）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','甲府東2nd','上条・笛南中学校']],
-    ['D2（甲府・東部・富士）', ['FC甲府北','笛吹JHSWEST','FC YAMANASHI U13','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd']],
-    ['D3（甲斐・峡北・峡西・峡南）', ['竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
+  g3:{ label:'3地区（6チーム×3）', note:'1回戦総当たり5試合（2回戦なら10試合）。笛吹JHSフットボールクラブ（12/9追加）は、同じクラブのチームと分けるためD3。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。要項案の連絡用LINE「D1・D2・D3・D交流」と同じ形。', groups:[
+    ['D1（峡東・甲府東）', ['FC FUEFUKI 2nd','笛吹JHS EAST U15セカンド','Koshu City FC','FC YAMANASHI','甲府東2nd','上条・笛南中学校']],
+    ['D2（甲府・東部・富士）', ['FC甲府北','笛吹JHS WEST U15セカンド','FC YAMANASHI U13','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd']],
+    ['D3（甲斐・峡北・峡西・峡南）', ['竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC','笛吹JHSフットボールクラブ']],
   ]},
-  g2:{ label:'2地区（9・8チーム）', note:'EASTは9チームで1回戦総当たり8試合（毎節1チームが休み、9節かかる）、WESTは8チームで7試合。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。', groups:[
-    ['D-EAST（峡東・甲府東・東部・富士）', ['FC FUEFUKI 2nd','笛吹JHSEAST2nd','Koshu City FC','FC YAMANASHI','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd','甲府東2nd','上条・笛南中学校']],
-    ['D-WEST（甲府・甲斐・峡北・峡西・峡南）', ['笛吹JHSWEST','FC YAMANASHI U13','FC甲府北','竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC']],
+  g2:{ label:'2地区（9チーム×2）', note:'1回戦総当たり8試合（9チームなので毎節1チームが休み、9節かかる）。後期は前期の結果でD上位8チーム×2グループと、D下位・交流に分ける（2027要項案）。', groups:[
+    ['D-EAST（峡東・甲府東・東部・富士）', ['FC FUEFUKI 2nd','笛吹JHS EAST U15セカンド','Koshu City FC','FC YAMANASHI','うえのはらクラブ','大月東・河口湖南中','FC Azul 2nd','甲府東2nd','上条・笛南中学校']],
+    ['D-WEST（甲府・甲斐・峡北・峡西・峡南）', ['笛吹JHS WEST U15セカンド','FC YAMANASHI U13','FC甲府北','竜王・玉幡・竜王北','敷島・双葉（甲斐市地域クラブ）','櫛形・八田中','若草・白根巨摩・八田中','増穂Glanz SC','笛吹JHSフットボールクラブ']],
   ]},
 };
 let dPlan = 'g3';
